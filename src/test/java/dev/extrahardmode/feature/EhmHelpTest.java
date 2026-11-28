@@ -180,6 +180,9 @@ class EhmHelpTest {
         assertTrue(String.join(" ", lines).contains("that hive's honey production"));
         assertTrue(String.join(" ", lines).contains("second segment"));
         assertTrue(String.join(" ", lines).contains("Bees do not"));
+        assertTrue(String.join(" ", lines).contains("within 1000 blocks of world spawn"));
+        assertTrue(String.join(" ", lines).contains("villages.spawnClearance"));
+        assertTrue(String.join(" ", lines).contains("A village already in the world stays"));
         assertTrue(String.join(" ", lines).contains("8 times as long to restock"));
         assertTrue(String.join(" ", lines).contains("rounded-up eighth"));
         assertTrue(String.join(" ", lines).contains("turns that villager into a nitwit"));
@@ -584,7 +587,7 @@ class EhmHelpTest {
         assertTrue(farmText.contains("1d10"));
         assertTrue(farmText.contains("bone meal"));
         assertFalse(farmText.contains("Stone and deepslate"));
-        assertTrue(farming.lines().size() < 45);
+        assertTrue(farming.lines().size() < 46);
         assertTrue(String.join(" ", EhmHelp.resolve("mana").lines()).contains("Crystals fill in eighths"));
         String combatText = String.join(" ", EhmHelp.resolve("combat").lines());
         assertTrue(combatText.contains("first 8 kills from one monster spawner"));

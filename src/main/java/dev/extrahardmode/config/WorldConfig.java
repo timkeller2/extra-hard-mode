@@ -17,6 +17,7 @@ import dev.extrahardmode.feature.SheepGrazeRules;
 import dev.extrahardmode.feature.SoftenMap;
 import dev.extrahardmode.feature.SpawnerLootRules;
 import dev.extrahardmode.feature.TorchLifetimeRules;
+import dev.extrahardmode.feature.VillageSpawnRules;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -93,6 +94,8 @@ public final class WorldConfig {
     private boolean creeperTntWarning = true;
     private boolean villagerNerfBlockDiamondGear = true;
     private boolean villagerNerfNoviceMending = true;
+    /** Horizontal blocks from world spawn where a village does not start. 0 is off. */
+    private int villageSpawnClearance = VillageSpawnRules.DEFAULT_CLEARANCE;
     private boolean enabled = true;
     private boolean enabledPresent;
     private final PlayerSettings player = new PlayerSettings();
@@ -428,6 +431,10 @@ public final class WorldConfig {
 
     public boolean villagerNerfNoviceMending() {
         return villagerNerfNoviceMending;
+    }
+
+    public int villageSpawnClearance() {
+        return villageSpawnClearance;
     }
 
     public boolean enabled() {
@@ -1311,6 +1318,11 @@ public final class WorldConfig {
                         true);
                 writeDefaultIfMissing(
                         file,
+                        "villages.spawnClearance",
+                        VillageSpawnRules.CONFIG_COMMENT,
+                        VillageSpawnRules.DEFAULT_CLEARANCE);
+                writeDefaultIfMissing(
+                        file,
                         "modules.tougher.inhabitants",
                         "Homes can attract one traveler. Default true.",
                         true);
@@ -1547,6 +1559,8 @@ public final class WorldConfig {
                 file.set("sounds.creeperTntWarning", creeperTntWarning);
                 file.set("villagerNerf.blockDiamondGearTrades", villagerNerfBlockDiamondGear);
                 file.set("villagerNerf.nerfNoviceMending", villagerNerfNoviceMending);
+                file.set("villages.spawnClearance", villageSpawnClearance);
+                file.setComment("villages.spawnClearance", VillageSpawnRules.CONFIG_COMMENT);
                 file.set("inhabitants.minVolume", inhabitantMinVolume);
                 file.set("inhabitants.maxVolume", inhabitantMaxVolume);
                 file.set("inhabitants.minLight", inhabitantMinLight);
@@ -1755,6 +1769,7 @@ public final class WorldConfig {
         creeperTntWarning = file.getOrElse("sounds.creeperTntWarning", true);
         villagerNerfBlockDiamondGear = file.getOrElse("villagerNerf.blockDiamondGearTrades", true);
         villagerNerfNoviceMending = file.getOrElse("villagerNerf.nerfNoviceMending", true);
+        villageSpawnClearance = Math.max(0, getInt(file, "villages.spawnClearance", VillageSpawnRules.DEFAULT_CLEARANCE));
         inhabitantMinVolume = Math.max(1, getInt(file, "inhabitants.minVolume", 24));
         inhabitantMaxVolume = Math.max(inhabitantMinVolume, getInt(file, "inhabitants.maxVolume", 400));
         inhabitantMinLight = Math.clamp(getInt(file, "inhabitants.minLight", 5), 0, 15);

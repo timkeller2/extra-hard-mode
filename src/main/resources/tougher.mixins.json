@@ -19,6 +19,8 @@
     "BlockItemPlaceMixin",
     "BlockLightEngineMixin",
     "ChunkAccessMixin",
+    "ChunkGeneratorMixin",
+    "StructureManagerAccess",
     "BoneMealItemMixin",
     "BlocksAttacksMixin",
     "BucketItemMixin",
