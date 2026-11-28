@@ -31,7 +31,7 @@ import net.minecraft.world.level.storage.LevelResource;
 
 /** Per-dimension TOML, stored under the overworld save and keyed by {@code dimension().identifier()}. */
 public final class WorldConfig {
-    public static final int CONFIG_VERSION = 12;
+    public static final int CONFIG_VERSION = 13;
 
     private final Identifier dimensionId;
     private final Map<Identifier, Boolean> modules = new LinkedHashMap<>();
@@ -2110,6 +2110,9 @@ public final class WorldConfig {
      * so a custom value is kept. A later choice of 100 stays once this schema has run.
      * Schema 12: refreshes the bee honey comment. Nearby hives subtract 10, down to 4.
      * The stored percent is left as it is.
+     * Schema 13: drown pull default 35 plus 2 per point over becomes 0 plus 5 per
+     * point over. A stored 35 and a stored 2 are rewritten on their own, so a custom
+     * value on either key is kept.
      */
     private static void migrate(CommentedFileConfig file) {
         int version = getInt(file, "configVersion", 1);
@@ -2166,6 +2169,14 @@ public final class WorldConfig {
         }
         if (version < 12 && file.contains("farming.beeHoneyPercent")) {
             file.setComment("farming.beeHoneyPercent", BeeHoneyRules.CONFIG_COMMENT);
+        }
+        if (version < 13) {
+            if (getInt(file, "player.weight.drownRate", 35) == 35) {
+                file.set("player.weight.drownRate", PlayerSettings.DEFAULT_DROWN_RATE);
+            }
+            if (getInt(file, "player.weight.overencumbranceAdds", 2) == 2) {
+                file.set("player.weight.overencumbranceAdds", PlayerSettings.DEFAULT_OVERENCUMBRANCE_ADDS);
+            }
         }
         if (version < 7) {
             file.remove("farming.overgrazing.intervalTicks");

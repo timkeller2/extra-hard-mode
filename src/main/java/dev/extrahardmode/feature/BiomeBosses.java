@@ -113,6 +113,8 @@ public final class BiomeBosses implements FeatureModule {
     private static final Identifier DEFEAT_MOD = ExtraHardModeMod.id("biome_boss_defeats");
     private static final Identifier FINALE_HEALTH_MOD = ExtraHardModeMod.id("biome_boss_finale_health");
     private static final Identifier BROOD_SPEED_MOD = ExtraHardModeMod.id("biome_boss_brood_speed");
+    private static final Identifier ENGAGED_SPEED_MOD = ExtraHardModeMod.id("biome_boss_engaged_speed");
+    private static final Identifier ENGAGED_FOLLOW_MOD = ExtraHardModeMod.id("biome_boss_engaged_follow");
     private static long creditsAtTick = -1L;
     /** Loaded bosses only. An unloaded boss drops its bar and gets a new one when the chunk loads. */
     private static final Map<UUID, TrackedBar> BARS = new HashMap<>();
@@ -634,6 +636,52 @@ public final class BiomeBosses implements FeatureModule {
             }
             tuneBrood(mob);
             trySpit(level, mob, now);
+        }
+    }
+
+    /** While a boss has a living target it runs faster and keeps that target from farther away. */
+    static void tuneEngaged(Mob mob) {
+        boolean engaged = fighting(mob);
+        double speed = engaged ? BiomeBossesRules.ENGAGED_SPEED_BONUS : 0.0;
+        double follow = engaged ? BiomeBossesRules.ENGAGED_FOLLOW_BONUS : 0.0;
+        setBonus(
+                mob.getAttribute(Attributes.MOVEMENT_SPEED),
+                ENGAGED_SPEED_MOD,
+                speed,
+                AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        setBonus(
+                mob.getAttribute(Attributes.FLYING_SPEED),
+                ENGAGED_SPEED_MOD,
+                speed,
+                AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        setBonus(
+                mob.getAttribute(Attributes.FOLLOW_RANGE),
+                ENGAGED_FOLLOW_MOD,
+                follow,
+                AttributeModifier.Operation.ADD_VALUE);
+    }
+
+    static boolean fighting(Mob mob) {
+        if (mob == null) {
+            return false;
+        }
+        LivingEntity target = mob.getTarget();
+        return target != null && target.isAlive() && target != mob;
+    }
+
+    private static void setBonus(
+            AttributeInstance instance, Identifier id, double amount, AttributeModifier.Operation operation) {
+        if (instance == null) {
+            return;
+        }
+        if (amount == 0.0) {
+            if (instance.hasModifier(id)) {
+                instance.removeModifier(id);
+            }
+            return;
+        }
+        if (!instance.hasModifier(id)) {
+            instance.addPermanentModifier(new AttributeModifier(id, amount, operation));
         }
     }
 

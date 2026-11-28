@@ -46,8 +46,10 @@ public final class PlayerSettings {
     private double armorPiece = 2.0;
     private double stack = 1.0;
     private double tool = 0.5;
-    private int drownRate = 35;
-    private int overencumbranceAdds = 2;
+    public static final int DEFAULT_DROWN_RATE = 0;
+    public static final int DEFAULT_OVERENCUMBRANCE_ADDS = 5;
+    private int drownRate = DEFAULT_DROWN_RATE;
+    private int overencumbranceAdds = DEFAULT_OVERENCUMBRANCE_ADDS;
 
     private boolean armorEnable = true;
     private double baseSpeed = 0.22;
@@ -293,8 +295,8 @@ public final class PlayerSettings {
         setIfMissing(file, "player.weight.armorPiece", 2.0);
         setIfMissing(file, "player.weight.stack", 1.0);
         setIfMissing(file, "player.weight.tool", 0.5);
-        setIfMissing(file, "player.weight.drownRate", 35);
-        setIfMissing(file, "player.weight.overencumbranceAdds", 2);
+        setIfMissing(file, "player.weight.drownRate", DEFAULT_DROWN_RATE);
+        setIfMissing(file, "player.weight.overencumbranceAdds", DEFAULT_OVERENCUMBRANCE_ADDS);
 
         file.setComment(
                 "player.armor.enable",
@@ -381,8 +383,8 @@ public final class PlayerSettings {
         armorPiece = number(file, "player.weight.armorPiece", 2.0);
         stack = number(file, "player.weight.stack", 1.0);
         tool = number(file, "player.weight.tool", 0.5);
-        drownRate = file.getOrElse("player.weight.drownRate", 35);
-        overencumbranceAdds = file.getOrElse("player.weight.overencumbranceAdds", 2);
+        drownRate = file.getOrElse("player.weight.drownRate", DEFAULT_DROWN_RATE);
+        overencumbranceAdds = file.getOrElse("player.weight.overencumbranceAdds", DEFAULT_OVERENCUMBRANCE_ADDS);
 
         armorEnable = file.getOrElse("player.armor.enable", true);
         baseSpeed = number(file, "player.armor.baseSpeed", 0.22);

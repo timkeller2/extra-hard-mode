@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.extrahardmode.config.PlayerSettings;
 import org.junit.jupiter.api.Test;
 
 class WeightFormulaTest {
@@ -42,6 +43,19 @@ class WeightFormulaTest {
     @Test
     void drownRateCapsAtOneHundred() {
         assertEquals(100, WeightFormula.drownRatePercent(100.0, 18.0, 35, 2));
+    }
+
+    @Test
+    void defaultPullIsFivePercentPerPointOverTheLimit() {
+        assertEquals(0, PlayerSettings.DEFAULT_DROWN_RATE);
+        assertEquals(5, PlayerSettings.DEFAULT_OVERENCUMBRANCE_ADDS);
+        assertEquals(0, WeightFormula.drownRatePercent(18.0, 18.0, 0, 5));
+        assertEquals(0, WeightFormula.drownRatePercent(10.0, 18.0, 0, 5));
+        assertEquals(5, WeightFormula.drownRatePercent(19.0, 18.0, 0, 5));
+        assertEquals(35, WeightFormula.drownRatePercent(25.0, 18.0, 0, 5));
+        assertEquals(50, WeightFormula.drownRatePercent(28.0, 18.0, 0, 5));
+        assertEquals(100, WeightFormula.drownRatePercent(38.0, 18.0, 0, 5));
+        assertEquals(100, WeightFormula.drownRatePercent(100.0, 18.0, 0, 5));
     }
 
     @Test

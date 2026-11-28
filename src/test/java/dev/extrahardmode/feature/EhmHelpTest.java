@@ -607,6 +607,10 @@ class EhmHelpTest {
         assertTrue(combatText.contains("minion health matches the boss number"));
         assertTrue(combatText.contains("3 diamond pickaxes"));
         assertTrue(combatText.contains("jumps 4 blocks high"));
+        assertTrue(combatText.contains("Every 2 seconds"));
+        assertTrue(combatText.contains("moves 50% faster"));
+        assertTrue(combatText.contains("attacks twice as often"));
+        assertTrue(combatText.contains("Every 2.5 seconds"));
         assertTrue(combatText.contains("green ray every 5 seconds"));
         String enchantText = String.join(" ", EhmHelp.resolve("enchanting").lines());
         assertTrue(enchantText.contains("requirement level at or below your enchanting skill"));
@@ -669,6 +673,9 @@ class EhmHelpTest {
         assertTrue(buildingText.contains("5 minutes"));
         assertTrue(buildingText.contains("75 minutes"));
         assertTrue(String.join(" ", EhmHelp.resolve("hunger").lines()).contains("raises saturation loss by 2%"));
+        assertTrue(String.join(" ", EhmHelp.resolve("hunger").lines()).contains("5% chance"));
+        assertTrue(String.join(" ", EhmHelp.resolve("hunger").lines()).contains("At the limit it is 0"));
+        assertTrue(String.join(" ", EhmHelp.resolve("hunger").lines()).contains("Water one block deep does not pull"));
         assertTrue(String.join(" ", EhmHelp.resolve("hunger").lines()).contains("Heavy weapons and armor weigh 50% more"));
         assertTrue(String.join(" ", EhmHelp.resolve("hunger").lines()).contains("Leather armor weighs half"));
         assertTrue(String.join(" ", EhmHelp.resolve("hunger").lines()).contains("Chainmail weighs 75%"));

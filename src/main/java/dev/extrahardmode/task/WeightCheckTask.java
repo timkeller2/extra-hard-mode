@@ -22,8 +22,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Every 20 ticks: if the player is in water and overencumbered (or in a 1-wide waterfall),
- * roll drownRate + extra*2 and shove them downward. Breath is left alone.
+ * Every 20 ticks: if the player is in deep water and over the weight limit, or in a 1-wide
+ * waterfall, roll drownRate plus the extra weight times overencumbranceAdds and shove them
+ * downward. Breath is left alone. A rate of 0 never pulls.
  * Water only one block deep does not roll.
  */
 public final class WeightCheckTask {

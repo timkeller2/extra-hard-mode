@@ -181,8 +181,8 @@ class BiomeBossesRulesTest {
     }
 
     @Test
-    void broodSpitIsHalfDamageOnAFiveSecondClock() {
-        assertEquals(100, BiomeBossesRules.BROOD_SPIT_INTERVAL_TICKS);
+    void broodSpitIsHalfDamageEveryTwoAndAHalfSeconds() {
+        assertEquals(50, BiomeBossesRules.BROOD_SPIT_INTERVAL_TICKS);
         assertEquals(60, BiomeBossesRules.BROOD_SPIT_BLIND_TICKS);
         assertEquals(0.5, BiomeBossesRules.BROOD_SPIT_DAMAGE_FRACTION, 0.0);
         assertEquals(1.75F, BiomeBossesRules.spitDamage(3.5), 0.0001F);
@@ -240,7 +240,7 @@ class BiomeBossesRulesTest {
 
     @Test
     void bossJumpPeaksAtFourBlocksAndLeapsFourTowardTheTarget() {
-        assertEquals(80, BiomeBossesRules.BOSS_JUMP_INTERVAL_TICKS);
+        assertEquals(40, BiomeBossesRules.BOSS_JUMP_INTERVAL_TICKS);
         assertEquals(4.0, BiomeBossesRules.BOSS_JUMP_HEIGHT, 0.0);
         assertEquals(4.0, BiomeBossesRules.BOSS_JUMP_DISTANCE, 0.0);
         double vy = BiomeBossesRules.jumpVelocity(BiomeBossesRules.BOSS_JUMP_HEIGHT);
@@ -264,6 +264,43 @@ class BiomeBossesRulesTest {
         assertTrue(BiomeBossesRules.canLeap(false, false, true));
         assertFalse(BiomeBossesRules.canLeap(false, false, false));
         assertEquals(0.0, BiomeBossesRules.jumpVelocity(0.0), 0.0);
+    }
+
+    @Test
+    void engagedBossClosesFasterAndHalvesAFreshAttackWait() {
+        assertEquals(0.5, BiomeBossesRules.ENGAGED_SPEED_BONUS, 0.0);
+        assertEquals(24.0, BiomeBossesRules.ENGAGED_FOLLOW_BONUS, 0.0);
+        assertEquals(2, BiomeBossesRules.ENGAGED_ATTACK_DIVISOR);
+        assertEquals(10, BiomeBossesRules.shortenFreshWait(Integer.MIN_VALUE, 20));
+        assertEquals(10, BiomeBossesRules.shortenFreshWait(0, 20));
+        assertEquals(30, BiomeBossesRules.shortenFreshWait(-1, 60));
+        assertEquals(3, BiomeBossesRules.shortenFreshWait(0, 6));
+        assertEquals(50, BiomeBossesRules.shortenFreshWait(6, 100));
+        assertEquals(19, BiomeBossesRules.shortenFreshWait(20, 19));
+        assertEquals(20, BiomeBossesRules.shortenFreshWait(20, 20));
+        assertEquals(0, BiomeBossesRules.shortenFreshWait(Integer.MIN_VALUE, 0));
+        assertEquals(-2, BiomeBossesRules.shortenFreshWait(-1, -2));
+        assertEquals(1, BiomeBossesRules.shortenFreshWait(0, 1));
+        assertEquals(-1, BossAttackTempo.guardianCharge(-1));
+        assertEquals(-8, BossAttackTempo.guardianCharge(-9));
+        assertEquals(1, BossAttackTempo.guardianCharge(0));
+        int time = -10;
+        int ticks = 0;
+        boolean sawZero = false;
+        while (time < 80 && ticks < 200) {
+            time++;
+            if (time == 0) {
+                sawZero = true;
+            }
+            if (time >= 80) {
+                break;
+            }
+            time = BossAttackTempo.guardianCharge(time);
+            ticks++;
+        }
+        assertTrue(sawZero);
+        assertTrue(time >= 80);
+        assertTrue(ticks < 55);
     }
 
     @Test

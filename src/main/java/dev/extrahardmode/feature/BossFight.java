@@ -40,6 +40,7 @@ public final class BossFight {
             if (!(level.getEntity(living.get()) instanceof Mob mob) || !mob.isAlive() || !BiomeBosses.isBoss(mob)) {
                 continue;
             }
+            BiomeBosses.tuneEngaged(mob);
             keepJumpSafe(mob, now);
             tryJump(mob, now);
             tryRay(level, mob, now);

@@ -52,8 +52,8 @@ public final class BiomeBossesRules {
     public static final double BROOD_FOLLOW_RANGE = 24.0;
     /** Added to movement speed as ADD_MULTIPLIED_BASE. 0.15 is 15% faster. */
     public static final double BROOD_SPEED_BONUS = 0.15;
-    /** 5 seconds between spits. */
-    public static final int BROOD_SPIT_INTERVAL_TICKS = 100;
+    /** 2.5 seconds between spits while a brood mother is fighting. */
+    public static final int BROOD_SPIT_INTERVAL_TICKS = 50;
     /** 3 seconds of blindness. */
     public static final int BROOD_SPIT_BLIND_TICKS = 60;
     public static final double BROOD_SPIT_DAMAGE_FRACTION = 0.5;
@@ -83,8 +83,14 @@ public final class BiomeBossesRules {
     public static final float DIAMOND_PICKAXE_SPEED = 8.0F;
     /** A boss mines as if this many diamond pickaxes were swinging, times the boss number. */
     public static final int MINE_PICKAXE_COUNT = 3;
-    /** 4 seconds between leaps while a boss is fighting. */
-    public static final int BOSS_JUMP_INTERVAL_TICKS = 80;
+    /** 2 seconds between leaps while a boss is fighting. */
+    public static final int BOSS_JUMP_INTERVAL_TICKS = 40;
+    /** Added to movement and flying speed while a boss has a target. 0.5 is 50% faster. */
+    public static final double ENGAGED_SPEED_BONUS = 0.5;
+    /** Extra follow range, in blocks, while a boss has a target. */
+    public static final double ENGAGED_FOLLOW_BONUS = 24.0;
+    /** A newly started attack wait is divided by this. 2 attacks twice as often. */
+    public static final int ENGAGED_ATTACK_DIVISOR = 2;
     /** Peak height of a leap, in blocks. */
     public static final double BOSS_JUMP_HEIGHT = 4.0;
     /** Horizontal leap toward the target, in blocks, after leaving one block of room. */
@@ -434,6 +440,17 @@ public final class BiomeBossesRules {
             return 0.0;
         }
         return distance / series;
+    }
+
+    /**
+     * A wait that just jumped upward is cut to half, and at least 1 tick.
+     * A countdown that stayed the same or fell is unchanged. Zero and negative waits stay.
+     */
+    public static int shortenFreshWait(int previous, int current) {
+        if (current <= previous || current <= 0 || ENGAGED_ATTACK_DIVISOR <= 1) {
+            return current;
+        }
+        return Math.max(1, current / ENGAGED_ATTACK_DIVISOR);
     }
 
     /** Leap length toward a target, capped, and shorter by one block so the boss does not land inside them. */
