@@ -14,12 +14,17 @@ class HeavyWeaponRulesTest {
         assertEquals(4683, HeavyWeaponRules.durability(HeavyWeaponRules.DIAMOND_DURABILITY));
         assertEquals(6093, HeavyWeaponRules.durability(HeavyWeaponRules.NETHERITE_DURABILITY));
         assertEquals(0, HeavyWeaponRules.durability(0));
+        assertEquals(285, HeavyWeaponRules.copperDurability(HeavyWeaponRules.COPPER_DURABILITY));
+        assertEquals(0, HeavyWeaponRules.copperDurability(0));
+        assertEquals(570, HeavyWeaponRules.durability(HeavyWeaponRules.COPPER_DURABILITY));
     }
 
     @Test
     void swordsHitTwoHarderAndSwingTenPercentSlower() {
         assertEquals(2.0F, HeavyWeaponRules.DAMAGE_BONUS, 0.001F);
         assertEquals(5.0F, HeavyWeaponRules.swordAttack(), 0.001F);
+        assertEquals(1.0F, HeavyWeaponRules.COPPER_DAMAGE_BONUS, 0.001F);
+        assertEquals(4.0F, HeavyWeaponRules.copperSwordAttack(), 0.001F);
         assertEquals(-2.4F, HeavyWeaponRules.SWORD_SPEED, 0.001F);
         assertEquals(4.0F, HeavyWeaponRules.BASE_ATTACK_SPEED, 0.001F);
         assertEquals(0.10F, HeavyWeaponRules.ATTACK_SLOWDOWN, 0.001F);
@@ -35,6 +40,7 @@ class HeavyWeaponRulesTest {
     @Test
     void axesHitTwoHarderAndSwingTenPercentSlower() {
         assertEquals(9.0F, HeavyWeaponRules.axeAttack(HeavyWeaponRules.COPPER_AXE_ATTACK), 0.001F);
+        assertEquals(8.0F, HeavyWeaponRules.copperAxeAttack(), 0.001F);
         assertEquals(-3.2F, HeavyWeaponRules.COPPER_AXE_SPEED, 0.001F);
         assertEquals(0.8F, HeavyWeaponRules.vanillaAxeAttacksPerSecond(HeavyWeaponRules.COPPER_AXE_SPEED), 0.001F);
         assertEquals(0.72F, HeavyWeaponRules.axeAttacksPerSecond(HeavyWeaponRules.COPPER_AXE_SPEED), 0.001F);

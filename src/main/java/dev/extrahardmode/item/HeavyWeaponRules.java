@@ -2,12 +2,17 @@ package dev.extrahardmode.item;
 
 /**
  * Heavy swords and axes. Minecraft-free so JUnit can cover the table.
- * Durability is three times the material. Attack damage is the vanilla base plus 2.
+ * Durability is three times the material, except copper, which lasts half again as long.
+ * Attack damage is the vanilla base plus 2, except copper, which adds 1.
  * Heavy swords and axes swing 10% slower than the vanilla weapon.
  */
 public final class HeavyWeaponRules {
     public static final int DURABILITY_MULTIPLIER = 3;
     public static final float DAMAGE_BONUS = 2.0F;
+    /** Half again the vanilla durability: multiply by 3/2. */
+    public static final int COPPER_DURABILITY_NUMERATOR = 3;
+    public static final int COPPER_DURABILITY_DENOMINATOR = 2;
+    public static final float COPPER_DAMAGE_BONUS = 1.0F;
 
     /** Player base attack speed. An item's speed modifier is added to this. */
     public static final float BASE_ATTACK_SPEED = 4.0F;
@@ -44,8 +49,17 @@ public final class HeavyWeaponRules {
         return vanilla * DURABILITY_MULTIPLIER;
     }
 
+    /** Copper lasts half again as long as the vanilla tool. 190 becomes 285. */
+    public static int copperDurability(int vanilla) {
+        return vanilla * COPPER_DURABILITY_NUMERATOR / COPPER_DURABILITY_DENOMINATOR;
+    }
+
     public static float swordAttack() {
         return SWORD_ATTACK + DAMAGE_BONUS;
+    }
+
+    public static float copperSwordAttack() {
+        return SWORD_ATTACK + COPPER_DAMAGE_BONUS;
     }
 
     /** Attacks per second of a vanilla sword. */
@@ -65,6 +79,10 @@ public final class HeavyWeaponRules {
 
     public static float axeAttack(float vanillaBase) {
         return vanillaBase + DAMAGE_BONUS;
+    }
+
+    public static float copperAxeAttack() {
+        return COPPER_AXE_ATTACK + COPPER_DAMAGE_BONUS;
     }
 
     /** Attacks per second of a vanilla axe with that speed modifier. */

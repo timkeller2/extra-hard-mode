@@ -681,6 +681,8 @@ class EhmHelpTest {
         assertTrue(inventoryText.contains("A double chest counts as one chest"));
         assertEquals(EhmHelp.resolve("inventory").lines(), EhmHelp.resolve("stacking").lines());
         assertTrue(String.join(" ", EhmHelp.resolve("weapons").lines()).contains("fishing rod"));
+        assertTrue(String.join(" ", EhmHelp.resolve("weapons").lines()).contains("deal 2 more damage"));
+        assertTrue(String.join(" ", EhmHelp.resolve("weapons").lines()).contains("Heavy copper lasts half again as long and deals 1 more"));
         String portalText = String.join(" ", EhmHelp.resolve("portals").lines());
         assertTrue(portalText.contains("1 point of weight"));
         assertTrue(portalText.contains("2 points of weight"));

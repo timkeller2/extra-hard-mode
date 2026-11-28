@@ -75,12 +75,23 @@ public final class EhmItems {
         HEAVY_NETHERITE_LEGGINGS = netherite("heavy_netherite_leggings", ArmorType.LEGGINGS);
         HEAVY_NETHERITE_BOOTS = netherite("heavy_netherite_boots", ArmorType.BOOTS);
         Item copperBlock = Items.COPPER_BLOCK.weathering().unaffected();
-        HEAVY_COPPER_SWORD = sword("heavy_copper_sword", ToolMaterial.COPPER, copperBlock, Rarity.COMMON, false);
-        HEAVY_COPPER_AXE = axe(
+        HEAVY_COPPER_SWORD = weapon(
+                "heavy_copper_sword",
+                ToolMaterial.COPPER,
+                true,
+                HeavyWeaponRules.copperSwordAttack(),
+                HeavyWeaponRules.swordSpeed(),
+                HeavyWeaponRules.copperDurability(ToolMaterial.COPPER.durability()),
+                copperBlock,
+                Rarity.COMMON,
+                false);
+        HEAVY_COPPER_AXE = weapon(
                 "heavy_copper_axe",
                 ToolMaterial.COPPER,
-                HeavyWeaponRules.COPPER_AXE_ATTACK,
-                HeavyWeaponRules.COPPER_AXE_SPEED,
+                false,
+                HeavyWeaponRules.copperAxeAttack(),
+                HeavyWeaponRules.axeSpeed(HeavyWeaponRules.COPPER_AXE_SPEED),
+                HeavyWeaponRules.copperDurability(ToolMaterial.COPPER.durability()),
                 copperBlock,
                 Rarity.COMMON,
                 false);
@@ -271,6 +282,7 @@ public final class EhmItems {
                 true,
                 HeavyWeaponRules.swordAttack(),
                 HeavyWeaponRules.swordSpeed(),
+                HeavyWeaponRules.durability(material.durability()),
                 repair,
                 rarity,
                 fireResistant);
@@ -290,6 +302,7 @@ public final class EhmItems {
                 false,
                 HeavyWeaponRules.axeAttack(vanillaAttack),
                 HeavyWeaponRules.axeSpeed(speed),
+                HeavyWeaponRules.durability(material.durability()),
                 repair,
                 rarity,
                 fireResistant);
@@ -301,13 +314,14 @@ public final class EhmItems {
             boolean sword,
             float attack,
             float speed,
+            int durability,
             Item repair,
             Rarity rarity,
             boolean fireResistant) {
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, ExtraHardModeMod.id(path));
         Item.Properties properties = new Item.Properties().setId(key).rarity(rarity);
         properties = sword ? properties.sword(material, attack, speed) : properties.axe(material, attack, speed);
-        properties = properties.durability(HeavyWeaponRules.durability(material.durability())).repairable(repair);
+        properties = properties.durability(durability).repairable(repair);
         if (fireResistant) {
             properties = properties.fireResistant();
         }

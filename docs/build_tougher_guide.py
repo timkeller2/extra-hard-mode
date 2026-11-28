@@ -363,7 +363,8 @@ def build():
         Paragraph("Weapons", s["h"]),
         Paragraph(
             "Heavy swords and axes of copper, iron, gold, and diamond use the same recipe as the normal weapon, "
-            "with blocks in place of ingots. They last three times as long and deal 2 more damage. "
+            "with blocks in place of ingots. Iron, gold, and diamond last three times as long and deal 2 more damage. "
+            "Heavy copper lasts half again as long and deals 1 more damage. "
             "Heavy swords and axes swing 10% slower than the normal weapon. "
             "Repair them with those blocks. Smith the heavy diamond sword or axe with a netherite upgrade template "
             "and a netherite ingot. That ingot repairs the netherite weapon. "
