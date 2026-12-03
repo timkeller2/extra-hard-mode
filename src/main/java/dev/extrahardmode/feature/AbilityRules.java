@@ -701,6 +701,7 @@ public final class AbilityRules {
                     "Detect ore: Double-right-click while holding a compass. The compass is kept. Costs 1 mana times the square root of its level, rounded down. Nether quartz is not required.",
                     "Detect ore: One right-click says the biome you are in and the direction you face.",
                     "Detect ore: The largest nether quartz stack in your hotbar or inventory, not a bundle, adds the square root of its count, rounded. That many quartz are consumed from that stack.",
+                    "Detect ore: That bonus and the quartz spent are capped at your skill, rounded down. Skill 4 spends at most 4 quartz.",
                     "Detect ore: Ores within 2 blocks of your height come first, then farther up or down, out to your rounded ability level minus the ore difficulty, through walls.",
                     "Detect ore: It tells you the ore and approximate distance. You only sense ores at or below your ability level.",
                     "Detect ore: coal 1, quartz 2, copper 3, iron 4, redstone 6, lapis 7, gold 8, emerald 9, diamond 11, ancient debris 13.");
@@ -1175,10 +1176,26 @@ public final class AbilityRules {
             int quartzStack,
             boolean charcoal,
             boolean membrane) {
+        return supplyBonus(ability, heldItemId, heldCount, redstone, quartzStack, charcoal, membrane, Integer.MAX_VALUE);
+    }
+
+    /**
+     * {@code detectOreUses} caps the Detect ore quartz bonus at that skill, rounded down.
+     * Other abilities ignore it. The shorter overloads pass a cap that does not bind.
+     */
+    public static int supplyBonus(
+            String ability,
+            String heldItemId,
+            int heldCount,
+            boolean redstone,
+            int quartzStack,
+            boolean charcoal,
+            boolean membrane,
+            int detectOreUses) {
         if (ability == null) {
             return 0;
         }
-        int bonus = DETECT_ORE.equals(ability) ? detectOreQuartzBonus(quartzStack) : 0;
+        int bonus = DETECT_ORE.equals(ability) ? detectOreQuartzBonus(quartzStack, detectOreUses) : 0;
         if (MAGIC_ARROW.equals(ability)) {
             bonus += charcoalArrowBonus(charcoal);
         }
@@ -1844,9 +1861,9 @@ public final class AbilityRules {
     }
 
     /**
-     * Rounded square root of one nether quartz stack. The cast consumes this many
-     * from that stack. Zero when there is no stack. {@code stackCount} is the largest
-     * hotbar or backpack stack, not a sum and not items inside a bundle.
+     * Rounded square root of one nether quartz stack, before the skill cap.
+     * Zero when there is no stack. {@code stackCount} is the largest hotbar or
+     * backpack stack, not a sum and not items inside a bundle.
      */
     public static int detectOreQuartzBonus(int stackCount) {
         if (stackCount <= 0) {
@@ -1855,12 +1872,38 @@ public final class AbilityRules {
         return (int) Math.round(Math.sqrt(stackCount));
     }
 
-    /** Same count as {@link #detectOreQuartzBonus(int)}. */
+    /** Detect ore skill, {@code sqrt(uses)}, rounded down. This caps the quartz bonus and the quartz spent. */
+    public static int detectOreQuartzCap(int uses) {
+        if (uses <= 0) {
+            return 0;
+        }
+        return (int) Math.floor(skill(uses));
+    }
+
+    /**
+     * {@link #detectOreQuartzBonus(int)} capped at {@link #detectOreQuartzCap(int)}.
+     * A real cast consumes this many from that stack.
+     */
+    public static int detectOreQuartzBonus(int stackCount, int uses) {
+        return Math.min(detectOreQuartzBonus(stackCount), detectOreQuartzCap(uses));
+    }
+
+    /** Same count as {@link #detectOreQuartzBonus(int, int)}. */
+    public static int detectOreQuartzConsumeCount(int stackCount, int uses) {
+        return detectOreQuartzBonus(stackCount, uses);
+    }
+
+    /** Uncapped stack term. Casts use {@link #detectOreQuartzConsumeCount(int, int)}. */
     public static int detectOreQuartzConsumeCount(int stackCount) {
         return detectOreQuartzBonus(stackCount);
     }
 
-    /** {@code stackCount} is the largest main-inventory nether quartz stack. */
+    /** {@code stackCount} is the largest main-inventory nether quartz stack, capped by skill. */
+    public static int detectOreItemBonus(int stackCount, int uses) {
+        return detectOreQuartzBonus(stackCount, uses);
+    }
+
+    /** Uncapped stack term. Casts use {@link #detectOreItemBonus(int, int)}. */
     public static int detectOreItemBonus(int stackCount) {
         return detectOreQuartzBonus(stackCount);
     }

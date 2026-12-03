@@ -196,7 +196,7 @@ public final class AbilityReadyRules {
     /**
      * Abilities the player can cast right now at an effective level above {@link #MIN_LEVEL}.
      * The level matches a real cast: skill, the best catalyst they are carrying, the largest nether quartz stack
-     * in the supply list, charcoal in that list for Magic Arrow, a phantom membrane in that list for Flight,
+     * in the supply list capped at Detect ore skill, charcoal in that list for Magic Arrow, a phantom membrane in that list for Flight,
      * lapis lazuli in that list for Amethyst Shield,
      * a honey bottle for Healing, and Empower's bonus.
      * Mana level is not added.
@@ -293,7 +293,7 @@ public final class AbilityReadyRules {
             if (remaining > 0) {
                 continue;
             }
-            int itemBonus = itemBonus(ability, bestCount, quartzStack, honey, bestHoe, bestPick);
+            int itemBonus = itemBonus(ability, bestCount, quartzStack, honey, bestHoe, bestPick, useCount);
             double level = AbilityRules.power(ability, useCount, itemBonus, levelOffset);
             level += Math.max(0.0, empowerBonus);
             level = missileStormLevel(ability, level, bestCount);
@@ -443,7 +443,7 @@ public final class AbilityReadyRules {
         List<HudIcon> icons = new ArrayList<>();
         for (String ability : AbilityRules.ABILITY_IDS) {
             int useCount = useCounts.getOrDefault(ability, 0);
-            int itemBonus = itemBonus(ability, bestCount, quartzStack, honey, bestHoe, bestPick);
+            int itemBonus = itemBonus(ability, bestCount, quartzStack, honey, bestHoe, bestPick, useCount);
             double level = AbilityRules.power(ability, useCount, itemBonus, levelOffset, offhandRedstone);
             level += Math.max(0.0, empowerBonus);
             level = missileStormLevel(ability, level, bestCount);
@@ -507,8 +507,11 @@ public final class AbilityReadyRules {
             int quartzStack,
             boolean honey,
             int bestHoe,
-            int bestPick) {
-        int bonus = AbilityRules.DETECT_ORE.equals(ability) ? AbilityRules.detectOreQuartzBonus(quartzStack) : 0;
+            int bestPick,
+            int detectOreUses) {
+        int bonus = AbilityRules.DETECT_ORE.equals(ability)
+                ? AbilityRules.detectOreQuartzBonus(quartzStack, detectOreUses)
+                : 0;
         if (AbilityRules.HEAL.equals(ability) && honey) {
             bonus += AbilityRules.HONEY_HEAL_BONUS;
         }

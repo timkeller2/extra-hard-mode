@@ -205,6 +205,8 @@ class AbilityRulesTest {
         assertTrue(AbilityRules.helpFallback(AbilityRules.DETECT_ORE).contains("square root"));
         assertTrue(AbilityRules.helpFallback(AbilityRules.DETECT_ORE).contains("not a bundle"));
         assertTrue(AbilityRules.helpFallback(AbilityRules.DETECT_ORE).contains("from that stack"));
+        assertTrue(AbilityRules.helpFallback(AbilityRules.DETECT_ORE).contains("capped at your skill"));
+        assertTrue(AbilityRules.helpFallback(AbilityRules.DETECT_ORE).contains("Skill 4 spends at most 4 quartz"));
         assertFalse(AbilityRules.helpFallback(AbilityRules.DETECT_ORE).contains("1 nether quartz"));
         assertTrue(AbilityRules.helpFallback(AbilityRules.DETECT_ORE).contains("Costs 1 mana"));
         assertTrue(AbilityRules.helpFallback(AbilityRules.DETECT_ORE).contains("approximate distance"));
@@ -537,6 +539,10 @@ class AbilityRulesTest {
         assertEquals(2, AbilityRules.supplyBonus(AbilityRules.DETECT_ORE, "minecraft:stick", 1, false, 4));
         assertEquals(3, AbilityRules.supplyBonus(AbilityRules.DETECT_ORE, "minecraft:compass", 1, false, 8));
         assertEquals(8, AbilityRules.supplyBonus(AbilityRules.DETECT_ORE, "minecraft:compass", 1, false, 64));
+        assertEquals(4, AbilityRules.supplyBonus(
+                AbilityRules.DETECT_ORE, "minecraft:compass", 1, false, 64, false, false, 16));
+        assertEquals(0, AbilityRules.supplyBonus(
+                AbilityRules.DETECT_ORE, "minecraft:compass", 1, false, 64, false, false, 0));
         assertEquals(0, AbilityRules.supplyBonus(AbilityRules.LIGHT, "minecraft:coal", 4, false, 0));
         assertEquals(2, AbilityRules.supplyBonus(AbilityRules.IRON_HEART, "minecraft:iron_ingot", 2, false, 0));
         assertEquals(2, AbilityRules.supplyBonus(AbilityRules.IRON_HEART, "minecraft:iron_ingot", 2, true, 0));
@@ -1057,6 +1063,23 @@ class AbilityRulesTest {
         assertEquals(2, AbilityRules.detectOreQuartzConsumeCount(3));
         assertEquals(8, AbilityRules.detectOreQuartzConsumeCount(64));
         assertEquals(AbilityRules.detectOreQuartzBonus(9), AbilityRules.detectOreQuartzConsumeCount(9));
+        assertEquals(0, AbilityRules.detectOreQuartzCap(0));
+        assertEquals(0, AbilityRules.detectOreQuartzCap(-3));
+        assertEquals(1, AbilityRules.detectOreQuartzCap(1));
+        assertEquals(1, AbilityRules.detectOreQuartzCap(3));
+        assertEquals(4, AbilityRules.detectOreQuartzCap(16));
+        assertEquals(6, AbilityRules.detectOreQuartzCap(36));
+        assertEquals(0, AbilityRules.detectOreQuartzBonus(64, 0));
+        assertEquals(1, AbilityRules.detectOreQuartzBonus(64, 1));
+        assertEquals(3, AbilityRules.detectOreQuartzBonus(64, 15));
+        assertEquals(4, AbilityRules.detectOreQuartzBonus(64, 16));
+        assertEquals(3, AbilityRules.detectOreQuartzBonus(9, 16));
+        assertEquals(6, AbilityRules.detectOreQuartzBonus(64, 36));
+        assertEquals(8, AbilityRules.detectOreQuartzBonus(64, 64));
+        assertEquals(4, AbilityRules.detectOreQuartzConsumeCount(64, 16));
+        assertEquals(0, AbilityRules.detectOreQuartzConsumeCount(64, 0));
+        assertEquals(AbilityRules.detectOreQuartzBonus(64, 16), AbilityRules.detectOreQuartzConsumeCount(64, 16));
+        assertEquals(4, AbilityRules.detectOreItemBonus(64, 16));
         assertEquals(0, AbilityRules.detectOreItemBonus(0));
         assertEquals(1, AbilityRules.detectOreItemBonus(1));
         assertEquals(1, AbilityRules.detectOreItemBonus(2));

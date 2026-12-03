@@ -247,7 +247,21 @@ class AbilityReadyRulesTest {
                 false,
                 0L,
                 Map.of());
-        assertEquals(4.0 + 8.0, full.get(0).level(), 1e-9);
+        assertEquals(4.0 + 6.0, full.get(0).level(), 1e-9);
+
+        List<AbilityReadyRules.StrongCast> levelFour = AbilityReadyRules.strongCasts(
+                1,
+                5.0,
+                Map.of(AbilityRules.DETECT_ORE, 16),
+                learned,
+                0,
+                List.of(
+                        new AbilityReadyRules.SupplyStack(AbilityRules.COMPASS_ID, 1),
+                        new AbilityReadyRules.SupplyStack(AbilityReadyRules.QUARTZ_ID, 64)),
+                false,
+                0L,
+                Map.of());
+        assertEquals(2.0 + 4.0, levelFour.get(0).level(), 1e-9);
     }
 
     @Test

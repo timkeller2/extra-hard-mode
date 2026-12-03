@@ -2132,7 +2132,8 @@ public final class ManaAbilities implements FeatureModule {
             return true;
         }
         int quartzStack = InventorySearch.largestMainStack(player, Items.QUARTZ);
-        int bonus = AbilityRules.detectOreQuartzBonus(quartzStack);
+        int detectUses = uses(player, AbilityRules.DETECT_ORE);
+        int bonus = AbilityRules.detectOreQuartzBonus(quartzStack, detectUses);
         double power = abilityPower(player, AbilityRules.DETECT_ORE, bonus);
         if (practiceInstead(player, AbilityRules.DETECT_ORE, null, power)) {
             return true;
@@ -2144,7 +2145,7 @@ public final class ManaAbilities implements FeatureModule {
         int range = AbilityRules.detectOreScanRange(castPower);
         AbilityRules.OreDeposit best = DetectOre.findBest(player, range, castPower);
         InventorySearch.consumeLargestMainStack(
-                player, Items.QUARTZ, AbilityRules.detectOreQuartzConsumeCount(quartzStack));
+                player, Items.QUARTZ, AbilityRules.detectOreQuartzConsumeCount(quartzStack, detectUses));
         spendCast(player, null, AbilityRules.DETECT_ORE, castPower);
         castEffect(player, SoundEvents.AMETHYST_BLOCK_RESONATE, ParticleTypes.ENCHANT, ParticleTypes.END_ROD);
         tellAbilityUse(player, AbilityRules.DETECT_ORE, castPower);
@@ -2639,7 +2640,8 @@ public final class ManaAbilities implements FeatureModule {
                 false,
                 InventorySearch.largestMainStack(player, Items.QUARTZ),
                 InventorySearch.hasOneMain(player, Items.CHARCOAL),
-                InventorySearch.hasOneMain(player, Items.PHANTOM_MEMBRANE));
+                InventorySearch.hasOneMain(player, Items.PHANTOM_MEMBRANE),
+                uses(player, AbilityRules.DETECT_ORE));
         if (AbilityRules.LAPIS_SHIELD.equals(ability)) {
             bonus += AbilityRules.lapisCastBonus(InventorySearch.hasOneMain(player, Items.LAPIS_LAZULI));
         }
@@ -2910,7 +2912,8 @@ public final class ManaAbilities implements FeatureModule {
             hoeBonus += AbilityRules.pickaxeBonus(heldItemId(held));
         } else if (held.is(Items.COMPASS)) {
             hoeBonus += AbilityRules.detectOreQuartzBonus(
-                    InventorySearch.largestMainStack(player, Items.QUARTZ));
+                    InventorySearch.largestMainStack(player, Items.QUARTZ),
+                    uses(player, AbilityRules.DETECT_ORE));
         } else if (held.is(Items.QUARTZ)) {
             boolean charcoal = InventorySearch.hasOneMain(player, Items.CHARCOAL);
             int count = held.getCount();
