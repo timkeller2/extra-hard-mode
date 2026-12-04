@@ -148,6 +148,15 @@ class CropGrowthRulesTest {
     }
 
     @Test
+    void unripeNetherWartDropsNothing() {
+        assertEquals(3, CropGrowthRules.NETHER_WART_RIPE_AGE);
+        assertFalse(CropGrowthRules.netherWartKeepsDrop(0, CropGrowthRules.NETHER_WART_RIPE_AGE));
+        assertFalse(CropGrowthRules.netherWartKeepsDrop(1, CropGrowthRules.NETHER_WART_RIPE_AGE));
+        assertFalse(CropGrowthRules.netherWartKeepsDrop(2, CropGrowthRules.NETHER_WART_RIPE_AGE));
+        assertTrue(CropGrowthRules.netherWartKeepsDrop(3, CropGrowthRules.NETHER_WART_RIPE_AGE));
+    }
+
+    @Test
     void netherWartDurationIsTwentyTimesVanilla() {
         assertEquals(2000, CropGrowthRules.NETHER_WART_DURATION_PERCENT);
         Random random = new Random(6L);

@@ -330,6 +330,7 @@ public final class EhmHelp {
                 "tougher.help.crops.",
                 List.of(
                         "Crops: Crops grow slowly. Sugar cane is 1/10 vanilla speed. Cocoa beans grow at 1/20. Sweet berry bushes grow and fruit at 1/20. Nether wart grows at 1/20 vanilla speed.",
+                        "Crops: Breaking nether wart before it is ripe drops nothing. Ripe nether wart still drops.",
                         "Crops: When a one-block cane would grow a second segment, it may become a weed at the current crop loss rate plus the soil under the cane.",
                         "Crops: Trees take 10 times as long to grow. Leaves drop half as many saplings.",
                         "Crops: Each sapling that would drop has twice the crop loss rate as a percent chance not to. At 50% loss or higher, none drop.",

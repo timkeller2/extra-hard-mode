@@ -18,6 +18,8 @@ public final class CropGrowthRules {
     public static final int SUGAR_CANE_DURATION_PERCENT = 1000;
     /** Nether wart random ticks fire 1/20 as often as vanilla. */
     public static final int NETHER_WART_DURATION_PERCENT = 2000;
+    /** Nether wart at this age or older keeps its harvest. Younger plants drop nothing. */
+    public static final int NETHER_WART_RIPE_AGE = 3;
     /** Cocoa random ticks fire 1/20 as often as vanilla. */
     public static final int COCOA_DURATION_PERCENT = 2000;
     /** Sweet berry bush random ticks fire 1/20 as often as vanilla. Growth and fruit share that tick. */
@@ -162,6 +164,14 @@ public final class CropGrowthRules {
             return true;
         }
         return roll < quality;
+    }
+
+    /**
+     * Ripe nether wart keeps the harvest. A younger plant drops no nether wart.
+     * {@code ripeAge} is the block's maximum age.
+     */
+    public static boolean netherWartKeepsDrop(int age, int ripeAge) {
+        return age >= ripeAge;
     }
 
     /** When duration ≥ 100, this many vanilla randomTicks should run (0 or 1). */

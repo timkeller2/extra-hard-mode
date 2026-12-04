@@ -348,6 +348,14 @@ public final class AntiFarming implements FeatureModule {
             drops.add(new ItemStack(Items.NETHER_WART));
         }
         if (state != null
+                && state.getBlock() == Blocks.NETHER_WART
+                && state.hasProperty(NetherWartBlock.AGE)
+                && !CropGrowthRules.netherWartKeepsDrop(
+                        state.getValue(NetherWartBlock.AGE), NetherWartBlock.MAX_AGE)
+                && !(entity instanceof ServerPlayer player && EhmApi.playerBypasses(player))) {
+            drops.removeIf(stack -> stack.is(Items.NETHER_WART));
+        }
+        if (state != null
                 && state.getBlock() instanceof CocoaBlock
                 && state.getValue(CocoaBlock.AGE) >= CocoaBlock.MAX_AGE
                 && !(entity instanceof ServerPlayer player && EhmApi.playerBypasses(player))) {

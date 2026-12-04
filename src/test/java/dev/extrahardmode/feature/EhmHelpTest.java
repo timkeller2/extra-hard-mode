@@ -134,6 +134,8 @@ class EhmHelpTest {
         assertTrue(String.join(" ", lines).contains("lay eggs 6 times"));
         assertTrue(String.join(" ", lines).contains("Trees take 10 times"));
         assertTrue(String.join(" ", lines).contains("Nether wart grows at 1/20"));
+        assertTrue(String.join(" ", lines).contains("Breaking nether wart before it is ripe drops nothing"));
+        assertTrue(String.join(" ", lines).contains("Ripe nether wart still drops"));
         assertTrue(String.join(" ", lines).contains("Sweet berry bushes grow and fruit at 1/20"));
         assertTrue(String.join(" ", lines).contains("glow berry vine fails to fruit"));
         assertTrue(String.join(" ", lines).contains("once every 3 minutes"));
@@ -587,7 +589,7 @@ class EhmHelpTest {
         assertTrue(farmText.contains("1d10"));
         assertTrue(farmText.contains("bone meal"));
         assertFalse(farmText.contains("Stone and deepslate"));
-        assertTrue(farming.lines().size() < 46);
+        assertTrue(farming.lines().size() < 47);
         assertTrue(String.join(" ", EhmHelp.resolve("mana").lines()).contains("Crystals fill in eighths"));
         String combatText = String.join(" ", EhmHelp.resolve("combat").lines());
         assertTrue(combatText.contains("first 8 kills from one monster spawner"));

@@ -1852,7 +1852,7 @@ public final class WorldConfig {
         writeDefaultIfMissing(
                 file,
                 "farming.noFarmNetherWart",
-                "If true, cannot place nether wart and breaking always drops exactly 1. Default false: wart is farmable at 1/20 vanilla growth.",
+                "If true, cannot place nether wart, and breaking a ripe plant drops exactly 1. An unripe plant drops nothing either way. Default false: wart is farmable at 1/20 vanilla growth.",
                 false);
         writeDefaultIfMissing(file, "farming.sheepWhiteWool", "Sheep regrow and breed white. Dyeing is one-shot.", false);
         writeDefaultIfMissing(
