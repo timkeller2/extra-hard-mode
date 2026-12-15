@@ -178,7 +178,7 @@ class AbilityReadyRulesTest {
                 false,
                 0L,
                 Map.of());
-        assertEquals(3.0, oneMana.get(0).level(), 1e-9);
+        assertEquals(6.0, oneMana.get(0).level(), 1e-9);
         List<AbilityReadyRules.StrongCast> twoMana = AbilityReadyRules.strongCasts(
                 0,
                 2.0,
@@ -189,7 +189,7 @@ class AbilityReadyRulesTest {
                 false,
                 0L,
                 Map.of());
-        assertEquals(8.0, twoMana.get(0).level(), 1e-9);
+        assertEquals(9.0, twoMana.get(0).level(), 1e-9);
         List<AbilityReadyRules.StrongCast> full = AbilityReadyRules.strongCasts(
                 0,
                 3.0,

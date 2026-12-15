@@ -52,9 +52,9 @@ class EhmHelpTest {
         assertTrue(String.join(" ", lines).contains("Below 18"));
         assertTrue(String.join(" ", lines).contains("does not consume saturation"));
         assertTrue(String.join(" ", lines).contains("casts Battery"));
-        assertTrue(String.join(" ", lines).contains("square root of its level, rounded down"));
-        assertTrue(String.join(" ", lines).contains("1 mana reaches level 3"));
-        assertTrue(String.join(" ", lines).contains("2 mana reaches level 8"));
+        assertTrue(String.join(" ", lines).contains("its level divided by 6, rounded up"));
+        assertTrue(String.join(" ", lines).contains("1 mana reaches level 6"));
+        assertTrue(String.join(" ", lines).contains("2 mana reaches level 12"));
         assertFalse(String.join(" ", lines).contains("costs no mana"));
         assertTrue(String.join(" ", lines).contains("square root of that level"));
         assertTrue(String.join(" ", lines).contains("stops at your mana level"));
