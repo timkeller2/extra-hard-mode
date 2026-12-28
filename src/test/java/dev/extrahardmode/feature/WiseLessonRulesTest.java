@@ -104,14 +104,26 @@ class WiseLessonRulesTest {
         assertEquals(
                 "Alden the Wise Teacher: 5 zombies near here",
                 WiseLessonRules.statusLine("Alden the Wise Teacher", 5, "zombies", "east", true));
-        assertTrue(WiseLessonRules.atRange("minecraft:overworld", "minecraft:overworld", 0, 0, 200, 0, 200));
-        assertFalse(WiseLessonRules.atRange("minecraft:overworld", "minecraft:overworld", 0, 0, 199, 0, 200));
-        assertFalse(WiseLessonRules.atRange("minecraft:overworld", "minecraft:the_nether", 0, 0, 500, 0, 200));
+        assertTrue(WiseLessonRules.atRange("minecraft:overworld", "minecraft:overworld", 0, 0, 200, 0, 200, "east"));
+        assertFalse(WiseLessonRules.atRange("minecraft:overworld", "minecraft:overworld", 0, 0, 199, 0, 200, "east"));
+        assertFalse(WiseLessonRules.atRange("minecraft:overworld", "minecraft:overworld", 0, 0, 0, 250, 200, "east"));
+        assertTrue(WiseLessonRules.atRange("minecraft:overworld", "minecraft:overworld", 0, 0, 0, 250, 200, "south"));
+        assertTrue(WiseLessonRules.atRange("minecraft:overworld", "minecraft:overworld", 0, 0, 0, -250, 200, "north"));
+        assertTrue(WiseLessonRules.atRange("minecraft:overworld", "minecraft:overworld", 0, 0, -250, 0, 200, "west"));
+        assertFalse(WiseLessonRules.atRange("minecraft:overworld", "minecraft:overworld", 0, 0, 200, 200, 200, "east"));
+        assertFalse(WiseLessonRules.atRange("minecraft:overworld", "minecraft:overworld", 0, 0, 200, 200, 200, "south"));
+        assertTrue(WiseLessonRules.atRange("minecraft:overworld", "minecraft:overworld", 0, 0, 250, 100, 200, "east"));
+        assertFalse(WiseLessonRules.atRange("minecraft:overworld", "minecraft:overworld", 0, 0, 500, 0, 200, ""));
+        assertFalse(WiseLessonRules.atRange("minecraft:overworld", "minecraft:overworld", 0, 0, 500, 0, 200, null));
+        assertFalse(WiseLessonRules.atRange("minecraft:overworld", "minecraft:the_nether", 0, 0, 500, 0, 200, "east"));
         WiseLessonRules.Lesson lesson = hunt();
         long clock = 10L * 24000L;
         assertEquals(
                 List.of("Alden the Wise Teacher: 5 zombies east"),
                 WiseLessonRules.hudLines(List.of(lesson), "minecraft:overworld", 0, 0, clock));
+        assertEquals(
+                List.of("Alden the Wise Teacher: 5 zombies east"),
+                WiseLessonRules.hudLines(List.of(lesson), "minecraft:overworld", 0, 250, clock));
         assertEquals(
                 List.of("Alden the Wise Teacher: 5 zombies near here"),
                 WiseLessonRules.hudLines(List.of(lesson), "minecraft:overworld", 250, 0, clock));
@@ -329,6 +341,21 @@ class WiseLessonRulesTest {
         WiseLessonRules.Lesson clear = lesson.withoutMob("abc");
         assertFalse(clear.active());
         assertTrue(clear.mobs().isEmpty());
+        WiseLessonRules.Lesson pack = hunt().withDwell(WiseLessonRules.DWELL_TICKS, 0).withSpawn(
+                5, 0, List.of("aaa|13", "bbb|13", "ccc|13", "ddd|13", "eee|13"), true);
+        assertSame(pack, pack.releaseMarks(List.of("missing")));
+        WiseLessonRules.Lesson released = pack.releaseMarks(List.of("aaa", "bbb", "ccc", "ddd", "eee"));
+        assertEquals(0, released.spawned());
+        assertTrue(released.mobs().isEmpty());
+        assertTrue(released.active());
+        assertEquals(0, released.dwellTicks());
+        assertEquals(-1, released.spawnWait());
+        assertEquals(5, WiseLessonRules.marksLeft(released));
+        WiseLessonRules.Lesson oneBack = pack.releaseMarks(List.of("aaa"));
+        assertEquals(4, oneBack.spawned());
+        assertEquals(4, oneBack.mobs().size());
+        assertEquals(5, WiseLessonRules.marksLeft(oneBack));
+        assertTrue(oneBack.active());
     }
 
     @Test

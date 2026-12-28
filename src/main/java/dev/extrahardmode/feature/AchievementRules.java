@@ -39,9 +39,8 @@ public final class AchievementRules {
     public static final int TICKS_PER_MINUTE = 1200;
     /** Base regen per Minecraft minute is {@code (manaLevel + currentMana) / REGEN_DIVISOR}. */
     public static final double REGEN_DIVISOR = 200.0;
-    /** Saturation at or above this doubles the regen rate for that minute and is not spent. */
-    public static final double SATURATION_REGEN_MINIMUM = 18.0;
-    public static final double SATURATION_REGEN_MULTIPLIER = 2.0;
+    /** Each saturation point adds this fraction to the regen rate. Saturation is not spent. */
+    public static final double SATURATION_REGEN_PER_POINT = 0.05;
     /** Regen multiplier once current mana is at or above mana level. */
     public static final double OVERFLOW_REGEN_MULTIPLIER = 0.25;
     /** Stored mana cannot exceed this (20 crystals), unless mana level is higher. */
@@ -161,20 +160,20 @@ public final class AchievementRules {
         return Math.min(Math.max(0.0, cap), current);
     }
 
-    /** True when saturation is high enough to double this minute's regen rate. */
-    public static boolean saturationDoublesRegen(double saturation) {
-        return saturation >= SATURATION_REGEN_MINIMUM;
+    /**
+     * {@code 1 + saturation × 5%}. Zero saturation leaves the rate unchanged.
+     * Twenty points doubles it, and thirty points adds 150%.
+     */
+    public static double saturationRegenMultiplier(double saturation) {
+        if (!(saturation > 0.0)) {
+            return 1.0;
+        }
+        return 1.0 + saturation * SATURATION_REGEN_PER_POINT;
     }
 
-    /**
-     * Double {@code regenPerMinute} while saturation is at least {@link #SATURATION_REGEN_MINIMUM}.
-     * Saturation itself is not spent.
-     */
+    /** Scale one minute of regen by {@link #saturationRegenMultiplier(double)}. Saturation is not spent. */
     public static double withSaturationRegen(double regenPerMinute, double saturation) {
-        if (!saturationDoublesRegen(saturation)) {
-            return regenPerMinute;
-        }
-        return regenPerMinute * SATURATION_REGEN_MULTIPLIER;
+        return regenPerMinute * saturationRegenMultiplier(saturation);
     }
 
     /** Base 75 XP, plus 25 when this player is first server-wide. */

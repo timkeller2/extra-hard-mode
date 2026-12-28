@@ -1,6 +1,7 @@
 package dev.extrahardmode.feature;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -9,7 +10,8 @@ import java.util.List;
  * every 30 Minecraft days. An unfinished hunt ends after 14.
  * Size is a 3–8 base from the home and the resident's trading experience,
  * plus 50% of that base for each hunt finished with him.
- * Distance is the 200–500 roll plus 33% of that roll for each of those hunts.
+ * Distance is the 200–500 roll plus 33% of that roll for each of those hunts,
+ * measured along the named north, south, east, or west heading.
  */
 public final class WiseLessonRules {
     public static final int INTERVAL_DAYS = 30;
@@ -135,6 +137,31 @@ public final class WiseLessonRules {
             }
             boolean nextActive = active && !(spawned >= size && kept.isEmpty());
             return withSpawn(spawned, spawnWait, kept, nextActive);
+        }
+
+        /**
+         * Drop these marks and put them back on the unspawned count.
+         * The hunt stays open, and the two-minute wait starts over.
+         */
+        public Lesson releaseMarks(Collection<String> uuids) {
+            if (uuids == null || uuids.isEmpty() || mobs == null || mobs.isEmpty()) {
+                return this;
+            }
+            List<String> kept = new ArrayList<>();
+            int removed = 0;
+            for (String raw : mobs) {
+                Mark mark = parseMark(raw);
+                if (mark != null && uuids.contains(mark.uuid())) {
+                    removed++;
+                    continue;
+                }
+                kept.add(raw);
+            }
+            if (removed == 0) {
+                return this;
+            }
+            int nextSpawned = Math.max(kept.size(), spawned - removed);
+            return copy(nextSpawned, 0, -1, active, kept);
         }
 
         private Lesson copy(int spawned, int dwellTicks, int spawnWait, boolean active, List<String> mobs) {
@@ -476,6 +503,11 @@ public final class WiseLessonRules {
         return pool.get(Math.floorMod(roll, pool.size()));
     }
 
+    /**
+     * True in the hunt's dimension, at least {@code distance} blocks along the named cardinal,
+     * and with that axis strictly farther than the other. An equal diagonal counts for neither.
+     * Minecraft +X is east and +Z is south. A blank or unknown direction does not count.
+     */
     public static boolean atRange(
             String missionDimension,
             String playerDimension,
@@ -483,13 +515,33 @@ public final class WiseLessonRules {
             double originZ,
             double playerX,
             double playerZ,
-            int distance) {
+            int distance,
+            String direction) {
         if (missionDimension == null || playerDimension == null || !missionDimension.equals(playerDimension)) {
             return false;
         }
-        double dx = playerX - originX;
-        double dz = playerZ - originZ;
-        return Math.hypot(dx, dz) >= Math.max(0, distance);
+        if (direction == null || direction.isBlank()) {
+            return false;
+        }
+        double east = playerX - originX;
+        double south = playerZ - originZ;
+        double along = switch (direction) {
+            case "north" -> -south;
+            case "south" -> south;
+            case "east" -> east;
+            case "west" -> -east;
+            default -> Double.NaN;
+        };
+        double across = switch (direction) {
+            case "north", "south" -> Math.abs(east);
+            case "east", "west" -> Math.abs(south);
+            default -> Double.NaN;
+        };
+        if (Double.isNaN(along) || Double.isNaN(across)) {
+            return false;
+        }
+        int need = Math.max(0, distance);
+        return along >= need && along > across;
     }
 
     public static String statusLine(String nameplate, int size, String plural, String direction, boolean near) {
@@ -520,7 +572,14 @@ public final class WiseLessonRules {
                 continue;
             }
             boolean near = atRange(
-                    lesson.dimension(), playerDimension, lesson.originX(), lesson.originZ(), x, z, lesson.distance());
+                    lesson.dimension(),
+                    playerDimension,
+                    lesson.originX(),
+                    lesson.originZ(),
+                    x,
+                    z,
+                    lesson.distance(),
+                    lesson.direction());
             long expire = lesson.assignedDay() < 0L ? -1L : lesson.assignedDay() + MISSION_DAYS;
             lines.add(MissionTimerRules.append(
                     statusLine(lesson.teacherName(), marksLeft(lesson), lesson.plural(), lesson.direction(), near),

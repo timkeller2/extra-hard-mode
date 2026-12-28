@@ -26,7 +26,7 @@ public final class AbilityReadyHud {
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, ELEMENT_ID, AbilityReadyHud::extract);
     }
 
-    static void extract(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker delta) {
+    static void extract(GuiGraphicsExtractor graphics) {
         ClientboundAbilityReadyPayload payload = ExtraHardModeClient.lastAbilityReady();
         if (payload == null || payload.abilities().isEmpty()) {
             return;

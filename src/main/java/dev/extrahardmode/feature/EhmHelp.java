@@ -241,7 +241,7 @@ public final class EhmHelp {
                         "Building: Breaking a block that is on fire sets you on fire, the same as putting that fire out by hand.",
                         "Building: Sneak with a compass to point it at your bed or respawn anchor. With none set, it still points at world spawn.",
                         "Building: One right-click with a compass says the biome and the direction you face, then No residence. if a home here can earn experience. The second click casts Detect ore.",
-                        "Building: A bed placed in the Nether or the End vanishes. It does not explode.",
+                        "Building: Using a bed in the Nether or the End does nothing. You do not sleep, and the bed stays. It does not explode.",
                         "Building: Breaking a bed destroys it and drops nothing: no bed, wool, or planks.",
                         "Building: A lodestone is crafted with an iron block in the middle, surrounded by chiseled stone bricks.",
                         "Building: A copper chest you place is yours for 90 Minecraft days. Only you can open it, pick it up, break it, or change a sign on it. Opening it starts the 90 days again.",
@@ -443,7 +443,8 @@ public final class EhmHelp {
                         "Combat: A small diamond in the corner shows while you are in a cleared chunk. Its tooltip says the alliance holds this ground.",
                         "Combat: Below Y=0 in the overworld, hostile mobs can spawn in block light of 1 per 15 blocks down. Y=-15 allows 1. Y=-30 allows 2.",
                         "Combat: Within 64 blocks, a biome boss shows a health bar with its name.",
-                        "Combat: player.death.lives starts at -1, which leaves this off. 0 or above is on. Each player starts with that many lives. Each death spends one, and the count can go below 0.",
+                        "Combat: player.death.lives starts at -1, which leaves this off. 0 or above is on. Each player starts with that many lives. Each death spends one, down to -7.",
+                        "Combat: At -7 a death spends nothing more. A restore that would still leave the count below -6 sets it to -6.",
                         "Combat: At 0 lives, base health stays 10 hearts. Below 0 it is 20 plus 2 for each life, and at least 6, which is 3 hearts.",
                         "Combat: On death, a count above -1 says how many lives remain. Below 0 it says you are down that many hearts.",
                         "Combat: Restore Life Available starts on, as player.death.restoreLifeAvailable. It applies only while lives are on.",
@@ -493,8 +494,9 @@ public final class EhmHelp {
                 List.of(
                         "Mana: Cyan crystals. You regen (mana level + current mana) / 200 per minute.",
                         "Mana: Above 3 mana, blue sparkles show for a second or two every 30 to 60 seconds. One sparkle appears for each point of mana.",
-                        "Mana: Saturation of 18 or more doubles your mana regen. Below 18 that bonus stops.",
-                        "Mana: That doubled regen does not consume saturation.",
+                        "Mana: Each point of saturation adds 5% to your mana regen. Twenty points doubles it, and thirty points adds 150%.",
+                        "Mana: That bonus does not consume saturation.",
+                        "Mana: You do not regenerate mana while AFK.",
                         "Mana: Past your level you regen at 1/4 speed. The ceiling of 40 mana rises when Well Fed or ready gold pushes your level past 40. Achievements can raise your mana level.",
                         "Mana: Crystals fill in eighths. A faint mark shows the eighths you reach in about ten minutes. It grows when you are well fed or Battery is on, and shrinks past your mana level."));
     }
@@ -538,7 +540,7 @@ public final class EhmHelp {
                         "Abilities: A focus gives half the house points in uses, rounded down. Hold emeralds and he picks an ability for the house points.",
                         "Abilities: He offers a lesson when the next hunt is ready, and again when you kill more than half the marks before they vanish.",
                         "Abilities: Teaching a mana skill or deepening your mana learning gives you the hunt, once every 30 Minecraft days.",
-                        "Abilities: Hold redstone blocks instead. The first gift takes 1, then up to 2, 3, and so on. Mana learning grows by the square root of the blocks he takes.",
+                        "Abilities: Hold redstone blocks. He takes that hand stack only. The first gift takes 1, then up to 2, 3, and so on. Mana learning grows by the square root of the blocks he takes.",
                         "Abilities: Redstone blocks he takes shimmer red on you, one second for each block.",
                         "Abilities: A lesson he teaches shimmers green for half a second per use.",
                         "Abilities: Hold an item and press ? for details, or type /tougher ability help <name>.",
@@ -592,6 +594,7 @@ public final class EhmHelp {
                         "Portals: That counter damages animals within 64 blocks: armadillo, bee, camel, cat, chicken, cow, donkey, fox, frog, goat, horse, and llama.",
                         "Portals: It also damages trader llama, mooshroom, mule, ocelot, panda, parrot, pig, polar bear, rabbit, sheep, skeleton horse, sniffer, strider, turtle, wolf, and happy ghast.",
                         "Portals: What those animals do not lose hits the traveler.",
+                        "Portals: When any of those animals are hurt or killed, the portal tells you which ones.",
                         "Portals: A trip with no weight is free. Any nether trip then makes you wait 15 seconds.",
                         "Portals: Everyone on the trip pays their own weight. If anyone cannot pay, or is still waiting, nobody goes and nothing is spent."));
     }

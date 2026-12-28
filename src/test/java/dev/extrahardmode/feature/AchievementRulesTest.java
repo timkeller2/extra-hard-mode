@@ -180,15 +180,16 @@ class AchievementRulesTest {
         assertEquals(2.0, AbilityRules.batteryRegenMultiplier(1), 1e-9);
         assertEquals(1.0 + Math.sqrt(2.0), AbilityRules.batteryRegenMultiplier(2), 1e-9);
         assertEquals(1.0 + Math.sqrt(4.5), AbilityRules.batteryRegenMultiplier(4.5), 1e-9);
-        assertTrue(AchievementRules.saturationDoublesRegen(18.0));
-        assertTrue(AchievementRules.saturationDoublesRegen(20.0));
-        assertFalse(AchievementRules.saturationDoublesRegen(17.999));
-        assertFalse(AchievementRules.saturationDoublesRegen(0.0));
-        assertEquals(0.01, AchievementRules.withSaturationRegen(0.01, 17.999), 1e-9);
-        assertEquals(0.02, AchievementRules.withSaturationRegen(0.01, 18.0), 1e-9);
-        assertEquals(0.30, AchievementRules.withSaturationRegen(0.15, 20.0), 1e-9);
-        assertEquals(0.02, AchievementRules.addMana(0.0, 1, AchievementRules.withSaturationRegen(0.01, 18.0)), 1e-9);
-        assertEquals(1.025, AchievementRules.addMana(1.0, 1, AchievementRules.withSaturationRegen(0.05, 18.0)), 1e-9);
+        assertEquals(1.0, AchievementRules.saturationRegenMultiplier(0.0), 1e-9);
+        assertEquals(1.0, AchievementRules.saturationRegenMultiplier(-2.0), 1e-9);
+        assertEquals(1.5, AchievementRules.saturationRegenMultiplier(10.0), 1e-9);
+        assertEquals(2.0, AchievementRules.saturationRegenMultiplier(20.0), 1e-9);
+        assertEquals(2.5, AchievementRules.saturationRegenMultiplier(30.0), 1e-9);
+        assertEquals(0.01, AchievementRules.withSaturationRegen(0.01, 0.0), 1e-9);
+        assertEquals(0.02, AchievementRules.withSaturationRegen(0.01, 20.0), 1e-9);
+        assertEquals(0.025, AchievementRules.withSaturationRegen(0.01, 30.0), 1e-9);
+        assertEquals(0.02, AchievementRules.addMana(0.0, 1, AchievementRules.withSaturationRegen(0.01, 20.0)), 1e-9);
+        assertEquals(1.025, AchievementRules.addMana(1.0, 1, AchievementRules.withSaturationRegen(0.05, 20.0)), 1e-9);
     }
 
     @Test

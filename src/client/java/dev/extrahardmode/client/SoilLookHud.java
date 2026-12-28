@@ -20,7 +20,7 @@ public final class SoilLookHud {
         HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ELEMENT_ID, SoilLookHud::extract);
     }
 
-    static void extract(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker delta) {
+    static void extract(GuiGraphicsExtractor graphics) {
         ClientboundSoilLookPayload look = ExtraHardModeClient.lastSoilLook();
         if (look == null || !look.visible()) {
             return;

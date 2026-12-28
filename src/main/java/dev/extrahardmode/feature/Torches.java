@@ -364,7 +364,8 @@ public final class Torches implements FeatureModule {
         for (BlockPos chestPos : chests) {
             if (takeOneLog(level, chestPos)) {
                 level.playSound(null, campfire, SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 1.0F, 1.0F);
-                level.playSound(null, chestPos, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 0.4F, 1.2F);
+                SoundEvents.WOOD.breakSound().ifPresent(sound ->
+                        level.playSound(null, chestPos, sound, SoundSource.BLOCKS, 0.4F, 1.2F));
                 return true;
             }
         }

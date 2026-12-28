@@ -1,15 +1,15 @@
-# Tougher — Minecraft Java 26.3 Fabric Port
+# Tougher — Minecraft Java 26.4.1 Fabric Port
 
 Shipped identity: display name **Tougher**, mod id `tougher`, gamerule `tougher:enabled`, command `/tougher` (alias `/ehm`), Maven group `dev.tougher`. Java package remains `dev.extrahardmode`. Identifiers in the body that still say `extrahardmode` map to `tougher` in the live tree. The rest of this document was written for Extra Hard Mode on 26.2.
 
 | Field | Value |
 |---|---|
-| **Title** | Tougher for Minecraft Java 26.3 (Fabric) |
+| **Title** | Tougher for Minecraft Java 26.4.1 (Fabric) |
 | **Author** | Grok Design |
 | **Date** | 2026-09-19 |
-| **Status** | Shipped as Tougher on 26.3 |
-| **Target** | Minecraft Java Edition 26.3 (“Wilderness Bound”), Java 25 LTS |
-| **Loader** | Fabric Loader 0.19.5+ / Fabric API **≥0.161.0+26.3** |
+| **Status** | Shipped as Tougher on 26.4.1 |
+| **Target** | Minecraft Java Edition 26.4.1 (“Deep Freeze”), Java 25 LTS |
+| **Loader** | Fabric Loader 0.20.1+ / Fabric API **≥0.170.0+26.4.1** |
 | **License** | GNU Affero GPL v3.0 |
 | **Mod ID** | `tougher` |
 | **Maven group** | `dev.tougher` |

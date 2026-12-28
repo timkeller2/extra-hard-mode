@@ -7,9 +7,11 @@ import org.junit.jupiter.api.Test;
 
 class UnsafeBedsTest {
     @Test
-    void netherAndEndBedsVanish() {
-        assertTrue(UnsafeBeds.vanishes(true, true));
-        assertFalse(UnsafeBeds.vanishes(false, true));
-        assertFalse(UnsafeBeds.vanishes(true, false));
+    void netherAndEndRefuseSleep() {
+        assertTrue(UnsafeBeds.refusesSleep("minecraft:the_nether"));
+        assertTrue(UnsafeBeds.refusesSleep("minecraft:the_end"));
+        assertFalse(UnsafeBeds.refusesSleep("minecraft:overworld"));
+        assertFalse(UnsafeBeds.refusesSleep((String) null));
+        assertFalse(UnsafeBeds.refusesSleep(""));
     }
 }

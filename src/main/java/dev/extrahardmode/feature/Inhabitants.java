@@ -142,10 +142,11 @@ public final class Inhabitants implements FeatureModule {
                 Cartographers.tick(player, level, minerDay);
             }
         }
+        // Loaded homes roll once each overworld day in every dimension.
+        tickHomes(level);
         if (level.dimension() != Level.OVERWORLD) {
             return;
         }
-        tickHomes(level);
         if (second) {
             logClearedOnceLoaded(level);
             keepNearHome(level);
@@ -485,11 +486,9 @@ public final class Inhabitants implements FeatureModule {
         int price = InhabitantRules.wiseAbilityPrice(home.score());
         // Hotbar, backpack, and offhand, including bundles. The main hand is the selected hotbar slot, so it counts once.
         int emeralds = InventorySearch.count(player, Items.EMERALD);
-        if (holdingRedstoneBlock(player)) {
-            int blocks = InventorySearch.count(player, Items.REDSTONE_BLOCK);
-            if (InhabitantRules.canGiveRedstone(offers, blocks)) {
-                return giveRedstone(player, villager, level, teacherId, blocks);
-            }
+        int blocks = heldRedstoneBlocks(player);
+        if (blocks > 0 && InhabitantRules.canGiveRedstone(offers, blocks)) {
+            return giveRedstone(player, villager, level, teacherId, blocks);
         }
         String ability = focusAbility(player);
         String teacher = InhabitantRules.nameplate(home.name(), home.specialty());
@@ -570,7 +569,7 @@ public final class Inhabitants implements FeatureModule {
             ServerPlayer player, Villager villager, ServerLevel level, String teacherId, int blocks) {
         int gifts = WiseLessons.redstoneGifts(player, teacherId);
         int take = InhabitantRules.redstoneBlocksTaken(gifts, blocks);
-        if (take <= 0 || !InventorySearch.consume(player, Items.REDSTONE_BLOCK, take)) {
+        if (take <= 0 || !consumeHeldRedstone(player, take)) {
             return false;
         }
         double gain = InhabitantRules.capacityGain(take);
@@ -679,8 +678,29 @@ public final class Inhabitants implements FeatureModule {
         }
     }
 
-    private static boolean holdingRedstoneBlock(ServerPlayer player) {
-        return player.getMainHandItem().is(Items.REDSTONE_BLOCK);
+    /** Redstone blocks in the main-hand stack. The offhand, other slots, and bundles stay. */
+    private static int heldRedstoneBlocks(ServerPlayer player) {
+        ItemStack held = player.getMainHandItem();
+        if (held == null || held.isEmpty() || !held.is(Items.REDSTONE_BLOCK)) {
+            return 0;
+        }
+        return held.getCount();
+    }
+
+    /** Shrinks the main-hand stack. A short stack changes nothing. */
+    private static boolean consumeHeldRedstone(ServerPlayer player, int amount) {
+        if (amount <= 0) {
+            return false;
+        }
+        ItemStack held = player.getMainHandItem();
+        if (held == null || held.isEmpty() || !held.is(Items.REDSTONE_BLOCK) || held.getCount() < amount) {
+            return false;
+        }
+        held.shrink(amount);
+        if (held.isEmpty()) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        }
+        return true;
     }
 
     private static boolean holdingEmeralds(ServerPlayer player) {

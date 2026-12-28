@@ -3,6 +3,7 @@ package dev.extrahardmode.mixin.client;
 import dev.extrahardmode.client.AutoStackClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -22,7 +23,13 @@ public abstract class AutoStackScreenMixin {
     protected AbstractContainerMenu menu;
 
     @Shadow
-    private Slot getHoveredSlot(double mouseX, double mouseY) {
+    protected int leftPos;
+
+    @Shadow
+    protected int topPos;
+
+    @Shadow
+    protected SlotWidget getHoveredSlot() {
         return null;
     }
 
@@ -33,26 +40,20 @@ public abstract class AutoStackScreenMixin {
         if (event == null || event.button() != SDLMouse.SDL_BUTTON_LEFT || !altDown(event)) {
             return;
         }
-        if (AutoStackClient.tryToggle(this.getHoveredSlot(event.x(), event.y()), doubleClick)) {
+        SlotWidget hovered = this.getHoveredSlot();
+        if (AutoStackClient.tryToggle(hovered == null ? null : hovered.slot(), doubleClick)) {
             cir.setReturnValue(true);
         }
     }
 
     /**
-     * The vanilla hover frame is a 4-pixel border drawn after each slot, and it covers
-     * a mark painted inside {@code extractSlot}. Draw once that frame is in, still in
-     * the translated container pose.
+     * The hover frame is drawn with each slot widget. This runs after every widget,
+     * in screen space, so the yellow ring stays above that frame.
      */
-    @Inject(
-            method = "extractContents",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;"
-                            + "extractSlotHighlightFront(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
-                    shift = At.Shift.AFTER))
-    private void tougher$autoStackOutline(
-            GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
-        AutoStackClient.drawExcluded(graphics, this.menu.slots);
+    @Inject(method = "extractSlots", at = @At("TAIL"))
+    private void tougher$autoStackOutline(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        // Slot widgets draw in screen space, after the container pose is popped.
+        AutoStackClient.drawExcluded(graphics, this.menu.slots, this.leftPos, this.topPos);
     }
 
     /** The click's modifier bit can miss Alt. The live key state still has it. */

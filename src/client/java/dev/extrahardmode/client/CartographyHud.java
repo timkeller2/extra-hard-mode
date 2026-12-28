@@ -25,7 +25,7 @@ public final class CartographyHud {
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, ELEMENT_ID, CartographyHud::extract);
     }
 
-    static void extract(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker delta) {
+    static void extract(GuiGraphicsExtractor graphics) {
         ClientboundCartographyPayload marks = ExtraHardModeClient.lastCartography();
         if (marks == null || !marks.visible()) {
             return;

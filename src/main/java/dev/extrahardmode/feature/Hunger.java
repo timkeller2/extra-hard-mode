@@ -55,6 +55,8 @@ public final class Hunger implements FeatureModule {
     private static final Map<UUID, Pose> LAST_POSE = new ConcurrentHashMap<>();
 
     private static final Map<UUID, Long> LAST_ACTIVITY_TICK = new ConcurrentHashMap<>();
+    /** Game time of the last pose sample, so a second sample in the same tick does not hide movement. */
+    private static final Map<UUID, Long> LAST_SAMPLED_TICK = new ConcurrentHashMap<>();
     /** Hunger and saturation from just before this meal, captured before vanilla adds the food. */
     private static final Map<UUID, MealStart> MEAL_START = new ConcurrentHashMap<>();
     /** Last craving packet, so a tick does not send the same meals again. */
@@ -135,7 +137,31 @@ public final class Hunger implements FeatureModule {
         }
     }
 
+    /** Record movement, look, and keys. A second call in the same tick does nothing. */
+    public static void observeActivity(ServerPlayer player) {
+        if (player == null || !(player.level() instanceof ServerLevel level)) {
+            return;
+        }
+        sampleActivity(player, level.getGameTime());
+    }
+
+    /**
+     * True after {@code hunger.afkTimeoutSeconds} with no movement, look, or action.
+     * A timeout of 0 is never AFK. No recorded activity is AFK.
+     */
+    public static boolean isAfk(ServerPlayer player) {
+        if (player == null || !(player.level() instanceof ServerLevel level)) {
+            return false;
+        }
+        int timeoutTicks = HungerRules.activityTimeoutTicks(ConfigManager.world(level).afkTimeoutSeconds());
+        return HungerRules.isAfk(level.getGameTime(), LAST_ACTIVITY_TICK.get(player.getUUID()), timeoutTicks);
+    }
+
     private static void sampleActivity(ServerPlayer player, long tick) {
+        Long sampled = LAST_SAMPLED_TICK.put(player.getUUID(), tick);
+        if (sampled != null && sampled.longValue() == tick) {
+            return;
+        }
         Pose now = new Pose(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
         Pose last = LAST_POSE.put(player.getUUID(), now);
         if (last != null
@@ -219,6 +245,7 @@ public final class Hunger implements FeatureModule {
     private static void clear(UUID id) {
         LAST_POSE.remove(id);
         LAST_ACTIVITY_TICK.remove(id);
+        LAST_SAMPLED_TICK.remove(id);
         MEAL_START.remove(id);
         CRAVING_SYNC.remove(id);
         CRAVING_RETRY.remove(id);

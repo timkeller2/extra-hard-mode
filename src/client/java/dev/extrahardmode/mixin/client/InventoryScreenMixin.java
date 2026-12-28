@@ -24,8 +24,8 @@ public abstract class InventoryScreenMixin extends AbstractContainerScreen<Inven
     }
 
     @Inject(method = "extractLabels", at = @At("TAIL"))
-    private void tougher$weightLabel(GuiGraphicsExtractor graphics, int mouseX, int mouseY, CallbackInfo ci) {
+    private void tougher$weightLabel(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         InventoryWeightLabel.draw(graphics);
-        OffhandStatusIcons.draw(graphics, mouseX, mouseY, this.leftPos, this.topPos);
+        OffhandStatusIcons.draw(graphics, graphics.mouseX(), graphics.mouseY(), this.leftPos, this.topPos);
     }
 }

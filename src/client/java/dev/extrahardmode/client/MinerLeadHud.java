@@ -24,7 +24,7 @@ public final class MinerLeadHud {
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, ELEMENT_ID, MinerLeadHud::extract);
     }
 
-    static void extract(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker delta) {
+    static void extract(GuiGraphicsExtractor graphics) {
         ClientboundMinerLeadPayload leads = ExtraHardModeClient.lastMinerLead();
         if (leads == null || !leads.visible()) {
             return;

@@ -49,8 +49,10 @@ class EhmHelpTest {
         assertTrue(String.join(" ", lines).contains("or a shop"));
         assertTrue(String.join(" ", lines).contains("saturation does not fall"));
         assertTrue(String.join(" ", lines).contains("sprint-swimming four times as fast"));
-        assertTrue(String.join(" ", lines).contains("Below 18"));
+        assertTrue(String.join(" ", lines).contains("adds 5%"));
+        assertTrue(String.join(" ", lines).contains("thirty points adds 150%"));
         assertTrue(String.join(" ", lines).contains("does not consume saturation"));
+        assertTrue(String.join(" ", lines).contains("do not regenerate mana while AFK"));
         assertTrue(String.join(" ", lines).contains("casts Battery"));
         assertTrue(String.join(" ", lines).contains("its level divided by 6, rounded up"));
         assertTrue(String.join(" ", lines).contains("1 mana reaches level 6"));

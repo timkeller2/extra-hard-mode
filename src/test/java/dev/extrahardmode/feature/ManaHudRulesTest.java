@@ -98,10 +98,12 @@ class ManaHudRulesTest {
         assertEquals(hungry, ManaHudRules.previewMana(10, 0.0, 0.0, 1.0), 0.0);
         assertTrue(hungry > 0.50 && hungry < 0.53);
 
-        double fed = ManaHudRules.previewMana(10, 0.0, 18.0, 1.0);
-        assertEquals(stepped(10, 0.0, 18.0, 1.0), fed, 0.0);
+        double fed = ManaHudRules.previewMana(10, 0.0, 20.0, 1.0);
+        assertEquals(stepped(10, 0.0, 20.0, 1.0), fed, 0.0);
         assertEquals(fed, ManaHudRules.previewMana(10, 0.0, 0.0, 2.0), 1e-9);
-        assertTrue(fed > ManaHudRules.previewMana(10, 0.0, 17.9, 1.0) * 1.9);
+        double wellFed = ManaHudRules.previewMana(10, 0.0, 30.0, 1.0);
+        assertEquals(wellFed, ManaHudRules.previewMana(10, 0.0, 0.0, 2.5), 1e-9);
+        assertTrue(wellFed > fed);
 
         double overflow = ManaHudRules.previewMana(10, 10.0, 0.0, 1.0);
         assertEquals(stepped(10, 10.0, 0.0, 1.0), overflow, 0.0);

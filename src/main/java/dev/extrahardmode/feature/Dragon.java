@@ -63,6 +63,7 @@ import net.minecraft.world.item.MinecartItem;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.AbstractBedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -217,7 +218,11 @@ public final class Dragon implements FeatureModule {
                 .unwrapKey()
                 .map(key -> key.identifier().toString())
                 .orElse("");
-        return DragonRules.allowEndPlace(id);
+        return DragonRules.allowEndPlace(id, isBed(stack));
+    }
+
+    private static boolean isBed(ItemStack stack) {
+        return stack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof AbstractBedBlock;
     }
 
     public static boolean isPlacementItem(Item item) {

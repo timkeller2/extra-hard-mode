@@ -16,7 +16,7 @@ Local jar copy is in `Agents.md`. This skill is the rest of the standing setup.
 
 - Set `JAVA_HOME` to `C:\Users\tim\.jdks\jdk-25.0.4.1+1` on every command. It does not persist between calls.
 - PowerShell has no `&&`. Chain with `;`.
-- Minecraft 26.3, Fabric Loom 1.17.21, Java 25. Loom does not remap. Use `assemble`. There is no `remapJar`.
+- Minecraft 26.4.1, Fabric Loom 1.20-SNAPSHOT, Fabric Loader 0.20.1, Java 25. Loom does not remap. Use `assemble`. There is no `remapJar`.
 - Tests: `.\gradlew.bat test --exclude-task runGameTest`, or add `--tests` for one class. Do not run `runGameTest`.
 - A Gradle command often moves to the background when the wrapper timeout hits, even if a longer timeout was set. Read that task's output when it finishes. Do not poll it.
 

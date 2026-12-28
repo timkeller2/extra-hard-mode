@@ -5,6 +5,7 @@ import dev.extrahardmode.feature.FishStocks;
 import dev.extrahardmode.feature.MoreMonsters;
 import dev.extrahardmode.module.SpawnReplaceService;
 import dev.extrahardmode.world.WorldGate;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -14,6 +15,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.LevelChunk;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -112,7 +114,14 @@ public abstract class NaturalSpawnerMixin {
                     "spawnCategoryForPosition(Lnet/minecraft/world/entity/MobCategory;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/NaturalSpawner$SpawnPredicate;Lnet/minecraft/world/level/NaturalSpawner$AfterSpawnCallback;)V",
             at = @At("RETURN"),
             require = 0)
-    private static void ehm$warnIfAddRedirectMissing(CallbackInfo ci) {
+    private static void ehm$warnIfAddRedirectMissing(
+            MobCategory category,
+            ServerLevel level,
+            ChunkAccess chunk,
+            BlockPos pos,
+            NaturalSpawner.SpawnPredicate predicate,
+            NaturalSpawner.AfterSpawnCallback callback,
+            CallbackInfo ci) {
         SpawnReplaceService.warnIfMixinMissing();
         MoreMonsters.warnIfPackMixinMissing();
     }
@@ -122,7 +131,12 @@ public abstract class NaturalSpawnerMixin {
                     "spawnForChunk(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/chunk/LevelChunk;Lnet/minecraft/world/level/NaturalSpawner$SpawnState;Ljava/util/List;)V",
             at = @At("RETURN"),
             require = 0)
-    private static void ehm$warnIfAddRedirectMissingAfterChunk(CallbackInfo ci) {
+    private static void ehm$warnIfAddRedirectMissingAfterChunk(
+            ServerLevel level,
+            LevelChunk chunk,
+            NaturalSpawner.SpawnState state,
+            List<MobCategory> categories,
+            CallbackInfo ci) {
         SpawnReplaceService.warnIfMixinMissing();
         MoreMonsters.warnIfPackMixinMissing();
     }

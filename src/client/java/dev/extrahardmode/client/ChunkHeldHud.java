@@ -29,7 +29,7 @@ public final class ChunkHeldHud {
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, ELEMENT_ID, ChunkHeldHud::extract);
     }
 
-    static void extract(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker delta) {
+    static void extract(GuiGraphicsExtractor graphics) {
         ClientboundSyncPayload sync = ExtraHardModeClient.lastSync();
         if (sync != null && !sync.worldActive()) {
             return;
@@ -65,6 +65,6 @@ public final class ChunkHeldHud {
                         "tougher.tooltip.chunk_held", ChunkClearRules.PEACE_MESSAGE),
                 mouseX,
                 mouseY);
-        graphics.extractDeferredElements(mouseX, mouseY, 0.0F);
+        graphics.extractDeferredElements();
     }
 }

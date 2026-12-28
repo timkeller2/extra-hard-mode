@@ -71,7 +71,10 @@ public final class Lives {
         return LivesRules.starting(configured);
     }
 
-    /** Gives one life and refreshes base health. A full pool, or a pool that is off, changes nothing. */
+    /**
+     * Gives one life and refreshes base health. A result still below -6 is raised to -6.
+     * A full pool, or a pool that is off, changes nothing.
+     */
     public static void grantLife(ServerPlayer player) {
         if (player == null || !active(player)) {
             return;
@@ -81,7 +84,7 @@ public final class Lives {
         if (!LivesRules.canRestore(lives, configured)) {
             return;
         }
-        int next = lives + 1;
+        int next = LivesRules.restore(lives);
         player.setAttached(EhmAttachments.EHM_LIVES, next);
         if (!EhmApi.playerBypasses(player)) {
             applyBaseHealth(player, LivesRules.baseHealth(configured, next));
@@ -160,11 +163,12 @@ public final class Lives {
                 break;
             }
             grantLife(player);
-            if (livesOf(player) <= lives) {
+            int after = livesOf(player);
+            if (after <= lives) {
                 player.giveExperiencePoints(total - left);
                 break;
             }
-            gained++;
+            gained += after - lives;
             spent += cost;
         }
         if (gained <= 0) {

@@ -38,7 +38,12 @@ public final class DragonRules {
     }
 
     public static boolean allowEndPlace(String itemId) {
-        return END_CRYSTAL.equals(itemId) || ENDER_CHEST.equals(itemId) || CHORUS_FLOWER.equals(itemId);
+        return allowEndPlace(itemId, false);
+    }
+
+    /** Beds stay placeable so a residence can use one. Every other block still needs the allowlist. */
+    public static boolean allowEndPlace(String itemId, boolean bed) {
+        return bed || END_CRYSTAL.equals(itemId) || ENDER_CHEST.equals(itemId) || CHORUS_FLOWER.equals(itemId);
     }
 
     /**

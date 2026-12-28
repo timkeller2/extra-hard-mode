@@ -6,6 +6,7 @@ import dev.extrahardmode.player.EhmAttachments;
 import dev.extrahardmode.tag.EhmTags;
 import dev.extrahardmode.world.InhabitantData;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -288,6 +289,7 @@ public final class WiseLessons {
         if (player == null || level == null) {
             return;
         }
+        EvokerVexSweep.claim(player);
         List<WiseLessonRules.Lesson> board = boardOf(player);
         if (board.isEmpty()) {
             publish(player, board);
@@ -310,7 +312,8 @@ public final class WiseLessons {
                         updated.originZ(),
                         player.getX(),
                         player.getZ(),
-                        updated.distance());
+                        updated.distance(),
+                        updated.direction());
                 WiseLessonRules.Second step = WiseLessonRules.afterSecond(updated, inRange, gate, random.nextInt());
                 updated = step.lesson();
                 if (step.attemptSpawn()) {
@@ -523,6 +526,30 @@ public final class WiseLessons {
             return;
         }
         removeMark(player, entity.getStringUUID(), killed);
+    }
+
+    /**
+     * Drop these marks and put them back on the spawn count.
+     * Used when a mark is removed without a kill, so the hunt can be met in the named direction.
+     */
+    public static void releaseMarks(ServerPlayer player, Collection<String> uuids) {
+        if (player == null || uuids == null || uuids.isEmpty()) {
+            return;
+        }
+        List<WiseLessonRules.Lesson> next = new ArrayList<>();
+        boolean changed = false;
+        for (WiseLessonRules.Lesson lesson : boardOf(player)) {
+            WiseLessonRules.Lesson updated = lesson.releaseMarks(uuids);
+            if (updated != lesson) {
+                changed = true;
+            }
+            next.add(updated);
+        }
+        if (!changed) {
+            return;
+        }
+        player.setAttached(EhmAttachments.EHM_WISE_LESSONS, next);
+        publish(player, next);
     }
 
     private static void removeMark(ServerPlayer player, String uuid, boolean killed) {
@@ -1167,7 +1194,8 @@ public final class WiseLessons {
                 lesson.originZ(),
                 player.getX(),
                 player.getZ(),
-                lesson.distance());
+                lesson.distance(),
+                lesson.direction());
         return WiseLessonRules.statusLine(
                 lesson.teacherName(), WiseLessonRules.marksLeft(lesson), lesson.plural(), lesson.direction(), near);
     }

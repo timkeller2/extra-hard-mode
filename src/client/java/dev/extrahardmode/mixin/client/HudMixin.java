@@ -8,17 +8,15 @@ import dev.extrahardmode.feature.HudCapacityRules;
 import dev.extrahardmode.feature.SaturationOutlineRules;
 import dev.extrahardmode.feature.WellFedRules;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Hud;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -45,11 +43,11 @@ public abstract class HudMixin {
             method = "extractCrosshair",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
+                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
                     ordinal = 0))
     private void tougher$goldSmiteCrosshair(
             GuiGraphicsExtractor graphics,
-            RenderPipeline pipeline,
+            GuiPipeline pipeline,
             Identifier sprite,
             int x,
             int y,
@@ -96,10 +94,10 @@ public abstract class HudMixin {
             method = "extractHeart",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
+                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
     private void tougher$clipHalfHeart(
             GuiGraphicsExtractor graphics,
-            RenderPipeline pipeline,
+            GuiPipeline pipeline,
             Identifier sprite,
             int x,
             int y,
@@ -167,14 +165,14 @@ public abstract class HudMixin {
             if (HudCapacityRules.halfShadow(maxFood, index)) {
                 graphics.enableScissor(x, iconY, x + 5, iconY + 9);
             }
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, empty, x, iconY, 9, 9);
+            graphics.blitSprite(GuiPipeline.TEXTURED, empty, x, iconY, 9, 9);
             if (HudCapacityRules.halfShadow(maxFood, index)) {
                 graphics.disableScissor();
             }
             int point = index * 2 + 1;
             Identifier fill = food > point ? full : food == point ? halfSprite : null;
             if (fill != null) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, fill, x, iconY, 9, 9);
+                graphics.blitSprite(GuiPipeline.TEXTURED, fill, x, iconY, 9, 9);
             }
         }
     }
@@ -184,7 +182,6 @@ public abstract class HudMixin {
             GuiGraphicsExtractor graphics,
             int x,
             int y,
-            DeltaTracker deltaTracker,
             Player player,
             ItemStack stack,
             int seed,

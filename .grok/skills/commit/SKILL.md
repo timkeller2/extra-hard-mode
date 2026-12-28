@@ -22,7 +22,7 @@ If gameplay changed after the last successful `test assemble`, run this before t
 $env:JAVA_HOME = 'C:\Users\tim\.jdks\jdk-25.0.4.1+1'; .\gradlew.bat test assemble --exclude-task runGameTest
 ```
 
-Do not run `runGameTest`. The jar to upload is `build\libs\tougher-0.1.0+26.3.jar`. `assemble` already copied it locally. Leave the local dedicated server stopped.
+Do not run `runGameTest`. The jar to upload is `build\libs\tougher-0.1.0+26.4.1.jar`. `assemble` already copied it locally. Leave the local dedicated server stopped.
 
 ## 2. Commit and push
 
@@ -36,7 +36,7 @@ If the tree is clean and the branch is already on `origin/main`, skip to the dis
 
 ## 3. Distribution copy
 
-Copy `build\libs\tougher-0.1.0+26.3.jar` to `S:\Dist\Minecraft Tougher Mod`. Copy only that jar, not the sources jar. Replace older `tougher-*.jar` and `extrahardmode-*.jar` files there. Leave the other jars in that folder. `assemble` also copies the jar there.
+Copy `build\libs\tougher-0.1.0+26.4.1.jar` to `S:\Dist\Minecraft Tougher Mod`. Copy only that jar, not the sources jar. Replace older `tougher-*.jar` and `extrahardmode-*.jar` files there. Leave the other jars in that folder. `assemble` also copies the jar there.
 
 Do this on every Commit, including when Witherfen is left running.
 
@@ -132,10 +132,10 @@ if pgrep -x java >/dev/null; then
   echo JAVA_STILL_RUNNING
   exit 1
 fi
-src=/tmp/tougher-0.1.0+26.3.jar
-dest=/opt/minecraft/server/mods/tougher-0.1.0+26.3.jar
+src=/tmp/tougher-0.1.0+26.4.1.jar
+dest=/opt/minecraft/server/mods/tougher-0.1.0+26.4.1.jar
 install -o minecraft -g minecraft -m 644 "$src" "$dest"
-find /opt/minecraft/server/mods -maxdepth 1 -type f \( -name 'extrahardmode-*.jar' -o -name 'tougher-*.jar' \) ! -name 'tougher-0.1.0+26.3.jar' -delete
+find /opt/minecraft/server/mods -maxdepth 1 -type f \( -name 'extrahardmode-*.jar' -o -name 'tougher-*.jar' \) ! -name 'tougher-0.1.0+26.4.1.jar' -delete
 sha256sum "$dest"
 stat -c '%s %a %U:%G' "$dest"
 rm -f "$src"

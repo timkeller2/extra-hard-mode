@@ -10,8 +10,9 @@ import java.util.Map;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.OptionalDispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseBehavior;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -74,7 +75,6 @@ public final class LodestoneChunks implements FeatureModule {
 
     @Override
     public void bootstrap(FeatureBus bus) {
-        DispenserBlock.registerBehavior(Items.REDSTONE_BLOCK, new FuelDispense());
         bus.listen(ServerTickEvents.END_LEVEL_TICK, ID, LodestoneChunks::onLevelTick);
     }
 
@@ -312,27 +312,33 @@ public final class LodestoneChunks implements FeatureModule {
         return level.getChunkSource().getDataStorage().computeIfAbsent(TicketStorage.TYPE);
     }
 
-    /** Aims at the space above a lodestone and spends the block. Anywhere else, the block drops as usual. */
-    private static final class FuelDispense extends OptionalDispenseItemBehavior {
+    /**
+     * Aims at the space above a lodestone and spends the block. Anywhere else, later behaviors drop it.
+     * A full timer or a refused residence keeps the block and plays the failure click.
+     */
+    public static final DispenseBehavior FUEL_DISPENSE = new DispenseBehavior() {
         @Override
-        protected ItemStack execute(BlockSource source, ItemStack stack) {
-            setSuccess(true);
+        public DispenseResult execute(BlockSource source, ItemStack stack) {
             ServerLevel level = source.level();
             if (!WorldGate.isModuleActive(level, ID)) {
-                return super.execute(source, stack);
+                return DispenseResult.failure();
             }
             Direction facing = source.state().getValue(DispenserBlock.FACING);
             BlockPos target = source.pos().relative(facing);
             BlockState occupied = level.getBlockState(target);
             if (!level.getBlockState(target.below()).is(Blocks.LODESTONE) || !occupied.canBeReplaced()) {
-                return super.execute(source, stack);
+                return DispenseResult.failure();
             }
             if (fuel(level, target.below(), null) != FuelOutcome.SPENT) {
-                setSuccess(false);
-                return stack;
+                return DispenseResult.stoppingFailure();
             }
             stack.shrink(1);
-            return stack;
+            return DispenseResult.success(stack);
         }
-    }
+
+        @Override
+        public MapCodec<? extends DispenseBehavior> codec() {
+            throw new UnsupportedOperationException("Tougher lodestone fuel dispense is not serialized");
+        }
+    };
 }

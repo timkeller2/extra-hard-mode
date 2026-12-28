@@ -21,7 +21,7 @@ public final class PowerMineHud {
         HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ELEMENT_ID, PowerMineHud::extract);
     }
 
-    static void extract(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker delta) {
+    static void extract(GuiGraphicsExtractor graphics) {
         ClientboundPowerMinePayload mining = ExtraHardModeClient.lastPowerMine();
         if (mining == null || mining.remainingTicks() <= 0 || mining.maxTicks() <= 0) {
             return;

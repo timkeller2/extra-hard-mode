@@ -1124,7 +1124,7 @@ public final class BiomeBosses implements FeatureModule {
                     1.0,
                     0.25);
             showTitle(player, title, subtitle, stayTicks);
-            playTo(player, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.UI, 1.0F, 1.0F);
+            playTo(player, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE.value(), SoundSource.UI, 1.0F, 1.0F);
             playTo(
                     player,
                     seventh ? SoundEvents.ENDER_DRAGON_DEATH : SoundEvents.WITHER_DEATH,
@@ -1184,7 +1184,7 @@ public final class BiomeBosses implements FeatureModule {
         }
         if (level.structureManager()
                 .getStructureWithPieceAt(at, SpawnReplaceService.NO_SPAWN_REPLACEMENT_STRUCTURES)
-                .isValid()) {
+                != null) {
             return;
         }
         List<BiomeBossesRules.FinaleKind> roster = BiomeBossesRules.finaleRoster(bossNumber);
@@ -1471,7 +1471,7 @@ public final class BiomeBosses implements FeatureModule {
         for (int i = 0; i < count; i++) {
             DyeColor color = colors[random.nextInt(colors.length)];
             IntArrayList fireworkColors = new IntArrayList();
-            fireworkColors.add(color.getFireworkColor());
+            fireworkColors.add(FireworkExplosion.defaultFireworkTint(color));
             FireworkExplosion burst = new FireworkExplosion(
                     i % 2 == 0 ? FireworkExplosion.Shape.LARGE_BALL : FireworkExplosion.Shape.STAR,
                     fireworkColors,

@@ -7,7 +7,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 /** Torch time, restock time, and resident hearts under the crosshair. */
@@ -23,7 +23,7 @@ public final class LightLookHud {
         HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ELEMENT_ID, LightLookHud::extract);
     }
 
-    static void extract(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker delta) {
+    static void extract(GuiGraphicsExtractor graphics) {
         ClientboundLightLookPayload look = ExtraHardModeClient.lastLightLook();
         if (look == null || !look.visible()) {
             return;
@@ -48,7 +48,7 @@ public final class LightLookHud {
         int heartX = x + textWidth + gap;
         int heartY = y - 1;
         for (int i = 0; i < hearts; i++) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HEART, heartX + i * 10, heartY, HEART_SIZE, HEART_SIZE);
+            graphics.blitSprite(GuiPipeline.TEXTURED, HEART, heartX + i * 10, heartY, HEART_SIZE, HEART_SIZE);
         }
     }
 }

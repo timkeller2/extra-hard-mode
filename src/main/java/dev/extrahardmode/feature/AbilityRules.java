@@ -777,6 +777,7 @@ public final class AbilityRules {
                     "Restore Life: Double-right-click while holding a diamond, in the air, on a block, or on a player.",
                     "Restore Life: It targets a friendly player within 2 plus ability level blocks, the way Healing does, and otherwise you.",
                     "Restore Life: It gives one life. The target must have fewer lives than player.death.lives. Lives must be on, and Restore Life Available starts on.",
+                    "Restore Life: If that life would still leave them below -6, they are set to -6.",
                     "Restore Life: It costs 1 mana times its level divided by 6, rounded up.",
                     "Restore Life: With at least 1 mana, a short pool casts the highest level that mana can pay. 1 mana reaches level 6, and 2 mana reaches level 12.",
                     "Restore Life: Diamonds in your hotbar or inventory cost 17 minus their lives minus the level you cast, rounded down, and at least 3.",
@@ -903,7 +904,7 @@ public final class AbilityRules {
                 "Redstone dust in the offhand does not place when you right-click.",
                 "Hold a focus and he teaches that ability for half the house points in uses. At 24 points, 30 emeralds from inventory or either hand; each point above takes 2 off, down to free.",
                 "Hold emeralds and he picks an ability at random for the house points. A ready hunt offers the lesson, and teaching gives the hunt. He names what to hold only then.",
-                "Hold redstone blocks. The first gift takes 1, then up to 2, 3, and so on. Mana learning grows by the square root of the blocks he takes.",
+                "Hold redstone blocks. He takes that hand stack only. The first gift takes 1, then up to 2, 3, and so on. Mana learning grows by the square root of the blocks he takes.",
                 "Type /tougher ability help <name> for one ability.");
     }
 

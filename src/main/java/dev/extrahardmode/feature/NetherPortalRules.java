@@ -73,6 +73,46 @@ public final class NetherPortalRules {
         return entityId != null && BACKLASH_ANIMALS.contains(entityId);
     }
 
+    /**
+     * One animal the backlash actually damaged.
+     * {@code kind} is true when {@code name} is the species and can be counted.
+     * A custom name uses {@code kind} false and is spoken as written.
+     */
+    public record AnimalHarm(String name, boolean kind, boolean killed) {}
+
+    /** Spoken species from a registry id. {@code minecraft:trader_llama} is {@code trader llama}. */
+    public static String animalName(String entityId) {
+        if (entityId == null || entityId.isBlank()) {
+            return "";
+        }
+        int colon = entityId.indexOf(':');
+        String path = colon >= 0 ? entityId.substring(colon + 1) : entityId;
+        return path.replace('_', ' ').trim();
+    }
+
+    /**
+     * Clause for {@code The portal %s.} Empty when nothing was hurt or killed.
+     * Killed animals come first, then hurt ones. The same species is counted.
+     * Nearest is first within each group.
+     */
+    public static String casualtyPhrase(List<AnimalHarm> harmed) {
+        if (harmed == null || harmed.isEmpty()) {
+            return "";
+        }
+        List<String> killed = harmLabels(harmed, true);
+        List<String> hurt = harmLabels(harmed, false);
+        if (killed.isEmpty() && hurt.isEmpty()) {
+            return "";
+        }
+        if (killed.isEmpty()) {
+            return "hurt " + englishList(hurt);
+        }
+        if (hurt.isEmpty()) {
+            return "killed " + englishList(killed);
+        }
+        return "killed " + englishList(killed) + " and hurt " + englishList(hurt);
+    }
+
     private NetherPortalRules() {}
 
     /**
@@ -171,5 +211,98 @@ public final class NetherPortalRules {
     /** True when a denial was just told and another line would only repeat it. */
     public static boolean repeatTooSoon(long toldAt, long now) {
         return toldAt > 0L && now >= toldAt && now - toldAt < MESSAGE_GAP_TICKS;
+    }
+
+    private static List<String> harmLabels(List<AnimalHarm> harmed, boolean killed) {
+        List<CountedHarm> groups = new ArrayList<>();
+        for (AnimalHarm harm : harmed) {
+            if (harm == null || harm.killed() != killed) {
+                continue;
+            }
+            String name = harm.name() == null ? "" : harm.name().trim();
+            if (name.isEmpty()) {
+                continue;
+            }
+            if (harm.kind()) {
+                CountedHarm existing = null;
+                for (CountedHarm group : groups) {
+                    if (group.kind && group.name.equals(name)) {
+                        existing = group;
+                        break;
+                    }
+                }
+                if (existing != null) {
+                    existing.count++;
+                    continue;
+                }
+            }
+            groups.add(new CountedHarm(name, harm.kind(), 1));
+        }
+        List<String> labels = new ArrayList<>();
+        for (CountedHarm group : groups) {
+            labels.add(group.kind ? countedKind(group.name, group.count) : group.name);
+        }
+        return labels;
+    }
+
+    private static String countedKind(String name, int count) {
+        if (count <= 1) {
+            return article(name) + " " + name;
+        }
+        return count + " " + pluralKind(name);
+    }
+
+    private static String article(String name) {
+        char first = Character.toLowerCase(name.charAt(0));
+        if (first == 'a' || first == 'e' || first == 'i' || first == 'o' || first == 'u') {
+            return "an";
+        }
+        return "a";
+    }
+
+    private static String pluralKind(String singular) {
+        if ("sheep".equals(singular)) {
+            return "sheep";
+        }
+        if (singular.endsWith("f") && !singular.endsWith("ff")) {
+            return singular.substring(0, singular.length() - 1) + "ves";
+        }
+        if (singular.endsWith("x")
+                || singular.endsWith("s")
+                || singular.endsWith("ch")
+                || singular.endsWith("sh")
+                || singular.endsWith("z")) {
+            return singular + "es";
+        }
+        return singular + "s";
+    }
+
+    private static String englishList(List<String> parts) {
+        if (parts.size() == 1) {
+            return parts.get(0);
+        }
+        if (parts.size() == 2) {
+            return parts.get(0) + " and " + parts.get(1);
+        }
+        StringBuilder text = new StringBuilder();
+        for (int i = 0; i < parts.size(); i++) {
+            if (i > 0) {
+                text.append(i == parts.size() - 1 ? ", and " : ", ");
+            }
+            text.append(parts.get(i));
+        }
+        return text.toString();
+    }
+
+    private static final class CountedHarm {
+        private final String name;
+        private final boolean kind;
+        private int count;
+
+        private CountedHarm(String name, boolean kind, int count) {
+            this.name = name;
+            this.kind = kind;
+            this.count = count;
+        }
     }
 }

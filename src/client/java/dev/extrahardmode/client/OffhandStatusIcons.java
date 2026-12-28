@@ -5,7 +5,7 @@ import dev.extrahardmode.network.ClientboundSyncPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -110,7 +110,7 @@ public final class OffhandStatusIcons {
 
     private static void blit(GuiGraphicsExtractor graphics, Identifier sprite, int x, int y) {
         graphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED, sprite, x, y, OffhandStatusIconRules.ICON, OffhandStatusIconRules.ICON);
+                GuiPipeline.TEXTURED, sprite, x, y, OffhandStatusIconRules.ICON, OffhandStatusIconRules.ICON);
     }
 
     private static void drawNumber(GuiGraphicsExtractor graphics, Font font, String text, int x, int y, float scale) {

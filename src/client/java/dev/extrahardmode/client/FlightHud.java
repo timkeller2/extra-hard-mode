@@ -21,7 +21,7 @@ public final class FlightHud {
         HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ELEMENT_ID, FlightHud::extract);
     }
 
-    static void extract(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker delta) {
+    static void extract(GuiGraphicsExtractor graphics) {
         ClientboundFlightPayload flight = ExtraHardModeClient.lastFlight();
         if (flight == null || flight.remainingTicks() <= 0 || flight.maxTicks() <= 0) {
             return;

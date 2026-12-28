@@ -64,7 +64,7 @@ public final class ChunkClearShieldRenderer {
         SHIELDS.removeIf(visual -> now > visual.born + ChunkClearRules.RISE_TICKS);
     }
 
-    static void collect(net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext context) {
+    static void collect(net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext context) {
         if (SHIELDS.isEmpty() || context.poseStack() == null || context.levelState() == null) {
             return;
         }

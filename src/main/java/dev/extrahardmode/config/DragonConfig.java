@@ -73,7 +73,7 @@ public final class DragonConfig {
         writeBool(
                 file,
                 "dragon.noBuilding",
-                "Cancel block place in the End except end crystal, ender chest, and chorus flower. Creative bypasses.",
+                "Cancel block place in the End except end crystal, ender chest, chorus flower, and beds. Creative bypasses.",
                 true);
         if (!file.contains("dragon.health")) {
             file.setComment("dragon.health", "Vanilla 200. <=0 leaves vanilla health.");

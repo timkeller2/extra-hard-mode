@@ -95,7 +95,7 @@ public final class FoodCravingOutline {
             lines.add(craving);
         }
         graphics.setTooltipForNextFrame(
-                font, lines, stack.getTooltipImage(), mouseX, mouseY, stack.get(DataComponents.TOOLTIP_STYLE), true);
+                font, lines, stack.getTooltipImage(), mouseX, mouseY, stack.get(DataComponents.TOOLTIP_STYLE));
     }
 
     public static Component tooltip(ItemStack stack) {

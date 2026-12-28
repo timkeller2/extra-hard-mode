@@ -21,7 +21,7 @@ public final class AbilityDurationHud {
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, ELEMENT_ID, AbilityDurationHud::extract);
     }
 
-    static void extract(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker delta) {
+    static void extract(GuiGraphicsExtractor graphics) {
         ClientboundAbilityDurationsPayload payload = ExtraHardModeClient.lastDurations();
         if (payload == null || payload.effects().isEmpty()) {
             return;

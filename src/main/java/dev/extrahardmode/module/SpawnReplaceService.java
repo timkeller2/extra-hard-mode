@@ -84,7 +84,7 @@ public final class SpawnReplaceService {
         if (level.getBiome(pos).is(NO_SPAWN_REPLACEMENTS)) {
             return true;
         }
-        return level.structureManager().getStructureWithPieceAt(pos, NO_SPAWN_REPLACEMENT_STRUCTURES).isValid();
+        return level.structureManager().getStructureWithPieceAt(pos, NO_SPAWN_REPLACEMENT_STRUCTURES) != null;
     }
 
     public static boolean replaceIfNeeded(Mob mob, ServerLevel level, EntitySpawnReason reason) {

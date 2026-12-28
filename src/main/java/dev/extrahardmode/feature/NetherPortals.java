@@ -43,6 +43,8 @@ public final class NetherPortals {
     static final String PAID = "The portal takes %s.";
     static final String SHUT_KEY = "tougher.message.nether_portal_shut";
     static final String SHUT = "Someone with you cannot take this portal yet.";
+    static final String ANIMALS_KEY = "tougher.message.nether_portal_animals";
+    static final String ANIMALS = "The portal %s.";
 
     /** Same-tick guard so a mount and its rider do not roll the backlash twice. */
     private static final Map<UUID, Long> BACKLASH_TICK = new ConcurrentHashMap<>();
@@ -134,7 +136,8 @@ public final class NetherPortals {
     /**
      * Overworld departures only. One d20 per trip. The counter, after a raise when the
      * roll beats it, is damage. Listed animals within 64 blocks lose health first.
-     * Whatever is left hits each traveler on this trip.
+     * Whatever is left hits each traveler on this trip. Travelers are told which
+     * animals that damage hurt or killed.
      */
     private static void backlash(ServerLevel from, Entity entity, List<ServerPlayer> travelers, long now) {
         if (from == null || from.dimension() != Level.OVERWORLD) {
@@ -148,7 +151,9 @@ public final class NetherPortals {
             BACKLASH_TICK.put(player.getUUID(), now);
         }
         int roll = from.getRandom().nextInt(NetherPortalRules.DIE_SIDES) + 1;
-        float left = strikeAnimals(from, entity, NetherPortalTollData.of(from).applyRoll(roll));
+        List<NetherPortalRules.AnimalHarm> harmed = new ArrayList<>();
+        float left = strikeAnimals(from, entity, NetherPortalTollData.of(from).applyRoll(roll), harmed);
+        tellAnimals(riding, harmed);
         if (left <= 0.0F) {
             return;
         }
@@ -160,7 +165,8 @@ public final class NetherPortals {
         }
     }
 
-    private static float strikeAnimals(ServerLevel level, Entity origin, float damage) {
+    private static float strikeAnimals(
+            ServerLevel level, Entity origin, float damage, List<NetherPortalRules.AnimalHarm> harmed) {
         if (damage <= 0.0F || origin == null) {
             return Math.max(0.0F, damage);
         }
@@ -191,8 +197,37 @@ public final class NetherPortals {
                 continue;
             }
             left -= Math.min(left, lost);
+            if (harmed != null) {
+                harmed.add(harmOf(creature, !creature.isAlive() || nowHealth <= 0.0F));
+            }
         }
         return Math.max(0.0F, left);
+    }
+
+    /** A name tag is spoken as written. Otherwise the species, such as {@code trader llama}. */
+    private static NetherPortalRules.AnimalHarm harmOf(LivingEntity creature, boolean killed) {
+        if (creature.hasCustomName()) {
+            Component custom = creature.getCustomName();
+            if (custom != null) {
+                String text = custom.getString().trim();
+                if (!text.isEmpty()) {
+                    return new NetherPortalRules.AnimalHarm(text, false, killed);
+                }
+            }
+        }
+        String kind = NetherPortalRules.animalName(
+                BuiltInRegistries.ENTITY_TYPE.getKey(creature.getType()).toString());
+        return new NetherPortalRules.AnimalHarm(kind, true, killed);
+    }
+
+    private static void tellAnimals(List<ServerPlayer> travelers, List<NetherPortalRules.AnimalHarm> harmed) {
+        String phrase = NetherPortalRules.casualtyPhrase(harmed);
+        if (phrase.isEmpty()) {
+            return;
+        }
+        for (ServerPlayer player : travelers) {
+            tell(player, ANIMALS_KEY, ANIMALS, Component.literal(phrase));
+        }
     }
 
     /** Livestock and the other listed animals. Players, villagers, traders, golems, fish, allays, and bats are skipped. */

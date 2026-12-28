@@ -1,10 +1,13 @@
 package dev.extrahardmode.mixin;
 
+import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import dev.extrahardmode.feature.Inhabitants;
 import dev.extrahardmode.feature.ManaAbilities;
 import dev.extrahardmode.feature.Players;
 import dev.extrahardmode.feature.ResidentDefense;
 import dev.extrahardmode.world.WorldGate;
+import java.util.Optional;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
@@ -19,7 +22,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -43,35 +45,31 @@ public abstract class LivingEntityHurtMixin {
     }
 
     /**
-     * The first store into the damage local after {@code applyItemBlocking} is the hit
-     * with the held shield already subtracted, and still before the freeze bonus,
-     * helmet, armor, and health. Amethyst Shield reduces that store.
+     * Amethyst Shield reduces the hit after a held shield, and before freeze, helmet, armor, and health.
+     *
+     * <p>The held-shield subtraction is stored only when {@code applyItemBlocking} returns a value.
+     * A normal hit never executes that store. The freeze tag test is the next instruction that always runs.
+     * It is the second {@code DamageSource.is} in this method. The first is fire immunity, before the shield.
      */
-    @ModifyVariable(
+    @Inject(
             method = "hurtServer",
-            slice =
-                    @Slice(
-                            from =
-                                    @At(
-                                            value = "INVOKE",
-                                            target =
-                                                    "Lnet/minecraft/world/entity/LivingEntity;applyItemBlocking(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)F",
-                                            shift = At.Shift.AFTER),
-                            to =
-                                    @At(
-                                            value = "INVOKE",
-                                            target =
-                                                    "Lnet/minecraft/world/entity/LivingEntity;hurtHelmet(Lnet/minecraft/world/damagesource/DamageSource;F)V")),
-            at = @At(value = "STORE", ordinal = 0),
-            index = 3,
-            require = 1)
-    private float tougher$lapisShield(float damage, ServerLevel level, DamageSource source) {
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target = "Lnet/minecraft/world/damagesource/DamageSource;is(Lnet/minecraft/tags/TagKey;)Z",
+                            ordinal = 1))
+    private void tougher$lapisShield(
+            ServerLevel level,
+            DamageSource source,
+            float amount,
+            CallbackInfoReturnable<Boolean> callback,
+            @Local(ordinal = 0) LocalFloatRef damage) {
         if (this.damageCooldownTime > 10
-                && damage <= this.lastHurt
+                && damage.get() <= this.lastHurt
                 && (source == null || !source.is(DamageTypeTags.BYPASSES_COOLDOWN))) {
-            return damage;
+            return;
         }
-        return ManaAbilities.absorbLapisShield((LivingEntity) (Object) this, level, source, damage);
+        damage.set(ManaAbilities.absorbLapisShield((LivingEntity) (Object) this, level, source, damage.get()));
     }
 
     @Inject(method = "hurtServer", at = @At("HEAD"))
@@ -83,15 +81,19 @@ public abstract class LivingEntityHurtMixin {
         }
     }
 
+    /**
+     * {@code applyItemBlocking} returns the damage the shield soaked, or empty when it did not block.
+     * Tougher keeps a configured share of that amount.
+     */
     @Inject(method = "applyItemBlocking", at = @At("RETURN"), cancellable = true)
     private void tougher$partialShieldAbsorb(
-            ServerLevel level, DamageSource source, float amount, CallbackInfoReturnable<Float> cir) {
-        Float blocked = cir.getReturnValue();
-        if (blocked == null || blocked <= 0.0F) {
+            ServerLevel level, DamageSource source, float amount, CallbackInfoReturnable<Optional<Float>> cir) {
+        Optional<Float> blocked = cir.getReturnValue();
+        if (blocked == null || blocked.isEmpty() || blocked.get() <= 0.0F) {
             return;
         }
         LivingEntity entity = (LivingEntity) (Object) this;
-        cir.setReturnValue(Players.scaleBlockedDamage(entity, level, blocked));
+        cir.setReturnValue(Optional.of(Players.scaleBlockedDamage(entity, level, blocked.get())));
     }
 
     /**

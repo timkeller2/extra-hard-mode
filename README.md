@@ -2,7 +2,7 @@
 
 Vanilla Hard only punishes mistakes. Tougher **changes the rules** so experts still have to think. Stone does not yield to cheap picks, caves collapse when you mine ore, torches fail in the deep, water sources cannot be bucket-cloned, and every mob has a trick.
 
-A Fabric mod for **Minecraft Java 26.3** (Java 25). Runs in singleplayer (integrated server) and on dedicated Fabric servers. **Not for Realms** — Fabric mods do not run there.
+A Fabric mod for **Minecraft Java 26.4.1** (Java 25). Runs in singleplayer (integrated server) and on dedicated Fabric servers. **Not for Realms** — Fabric mods do not run there.
 
 This is a greenfield reimplementation of Extra Hard Mode, renamed **Tougher**, not a copy of `com.extrahardmode.*`. Licensed **AGPL-3.0-or-later**. See [`LICENSE`](LICENSE), [`NOTICE`](NOTICE), and [`DESIGN.md`](DESIGN.md) for mechanics, Y remaps, and key decisions.
 
@@ -10,10 +10,10 @@ This is a greenfield reimplementation of Extra Hard Mode, renamed **Tougher**, n
 
 Requires:
 
-- **Minecraft Java Edition 26.3** (exact)
+- **Minecraft Java Edition 26.4.1** (exact)
 - **Java 25**
-- **Fabric Loader** `>=0.19.5`
-- **Fabric API** `>=0.161.0+26.3`
+- **Fabric Loader** `>=0.20.1`
+- **Fabric API** `>=0.170.0+26.4.1`
 
 Put the Tougher jar and Fabric API in `mods/`. The published jar does not bundle Fabric API.
 
@@ -21,7 +21,7 @@ Each push to `main` publishes a rolling GitHub Release: [latest Tougher jar](htt
 
 On Windows, double-click [`docs/Update Tougher.bat`](docs/Update%20Tougher.bat). It downloads that release into `%APPDATA%\.minecraft\mods` and replaces older `tougher` and `extrahardmode` jars. Close Minecraft first, then restart it. To update one instance, run `powershell -NoProfile -ExecutionPolicy Bypass -File docs\Update-Tougher.ps1 -ModsDir "C:\path\to\mods"`.
 
-Optional client extras: **Cloth Config** and **Mod Menu** are suggested, not required. Dedicated servers load `main` + mixins and skip client extras. If no 26.3 Cloth Config artifact resolves, there is no in-game config screen — edit TOML instead. Do not invent Cloth or Sodium version pins. The mod does not depend on Sodium, Lithium, Iris, GraviTree, WorldGuard, or any other gameplay/render mod.
+Optional client extras: **Cloth Config** and **Mod Menu** are suggested, not required. Dedicated servers load `main` + mixins and skip client extras. If no 26.4.1 Cloth Config artifact resolves, there is no in-game config screen — edit TOML instead. Do not invent Cloth or Sodium version pins. The mod does not depend on Sodium, Lithium, Iris, GraviTree, WorldGuard, or any other gameplay/render mod.
 
 Build from source (JDK 25):
 
@@ -119,7 +119,7 @@ Villager-trade nerf is **not** in this suite.
 
 Instant denies (torch, pillaring, ore-next-to-stone, hardened-stone help, End building) use the **action bar**. First-time mechanics use a **SystemToast**, at most `tutorial.maxShows` times per player (default 3). `tutorial.maxShows = 0` disables **all** tutorial toasts, including once-only extras (weight, zombie slow, melon seeds). Dragon challenge/defeat still **broadcast chat** and also show a once-toast when toasts are enabled. Shown counts persist on the player as `tougher:tutorial`. Silent permission nodes from the original plugin.yml still work when `bypassing.checkPermission` is true: `tougher.silent.stone_mining_help`, `no_placing_ore_against_stone`, `realistic_building`, `limited_torch_placement`, `no_torches_here`. `/tougher set tutorial false` turns mechanic toasts off; action-bar denies and the overworld first-apply toast still fire.
 
-Dedicated servers do not load client extras. Optional **Cloth Config** + **Mod Menu** add a config screen when those mods are installed (26.3 artifacts `cloth-config-fabric` 26.3.158 and Mod Menu 21.0.0-beta.1). The published jar does not bundle them.
+Dedicated servers do not load client extras. Optional **Cloth Config** + **Mod Menu** add a config screen when those mods are installed (26.4.1 artifacts `cloth-config-fabric` 26.4.173 and Mod Menu 22.0.0-rc.3). The published jar does not bundle them.
 
 ## Optional villager trade nerf (default on)
 
@@ -131,4 +131,4 @@ Not original Extra Hard Mode. `/tougher set villager_nerf true` (gamerule must a
 - Diemex
 - RoboMWM
 - Mitsugaru
-- Grok Design (26.3 Fabric port)
+- Grok Design (26.4 Fabric port)

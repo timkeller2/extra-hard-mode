@@ -61,7 +61,7 @@ public final class AchievementVictoryHud {
         }
     }
 
-    static void extract(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker delta) {
+    static void extract(GuiGraphicsExtractor graphics) {
         ClientboundAchievementScorePayload current = score;
         if (current == null || !current.visible()) {
             return;

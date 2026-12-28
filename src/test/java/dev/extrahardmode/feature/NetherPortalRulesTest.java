@@ -121,6 +121,7 @@ class NetherPortalRulesTest {
         assertTrue(text.contains("rolls a d20"));
         assertTrue(text.contains("within 64 blocks"));
         assertTrue(text.contains("happy ghast"));
+        assertTrue(text.contains("tells you which ones"));
         assertTrue(text.contains("amethyst shards"));
         assertTrue(NetherPortalRules.backlashAnimal("minecraft:wolf"));
         assertTrue(NetherPortalRules.backlashAnimal("minecraft:trader_llama"));
@@ -138,5 +139,75 @@ class NetherPortalRulesTest {
         assertFalse(NetherPortalRules.backlashAnimal("minecraft:allay"));
         assertFalse(NetherPortalRules.backlashAnimal("minecraft:bat"));
         assertFalse(NetherPortalRules.backlashAnimal(null));
+    }
+
+    @Test
+    void casualtyPhraseNamesHurtAndKilledAnimals() {
+        assertEquals("", NetherPortalRules.animalName(null));
+        assertEquals("", NetherPortalRules.animalName("  "));
+        assertEquals("cow", NetherPortalRules.animalName("minecraft:cow"));
+        assertEquals("trader llama", NetherPortalRules.animalName("minecraft:trader_llama"));
+        assertEquals("happy ghast", NetherPortalRules.animalName("minecraft:happy_ghast"));
+        assertEquals("polar bear", NetherPortalRules.animalName("minecraft:polar_bear"));
+        assertEquals("", NetherPortalRules.casualtyPhrase(null));
+        assertEquals("", NetherPortalRules.casualtyPhrase(List.of()));
+        assertEquals(
+                "",
+                NetherPortalRules.casualtyPhrase(List.of(new NetherPortalRules.AnimalHarm("  ", true, true))));
+
+        assertEquals(
+                "killed a cow and hurt a pig",
+                NetherPortalRules.casualtyPhrase(List.of(
+                        new NetherPortalRules.AnimalHarm("cow", true, true),
+                        new NetherPortalRules.AnimalHarm("pig", true, false))));
+        assertEquals(
+                "killed 2 sheep",
+                NetherPortalRules.casualtyPhrase(List.of(
+                        new NetherPortalRules.AnimalHarm("sheep", true, true),
+                        new NetherPortalRules.AnimalHarm("sheep", true, true))));
+        assertEquals(
+                "hurt 2 wolves",
+                NetherPortalRules.casualtyPhrase(List.of(
+                        new NetherPortalRules.AnimalHarm("wolf", true, false),
+                        new NetherPortalRules.AnimalHarm("wolf", true, false))));
+        assertEquals(
+                "killed 2 foxes",
+                NetherPortalRules.casualtyPhrase(List.of(
+                        new NetherPortalRules.AnimalHarm("fox", true, true),
+                        new NetherPortalRules.AnimalHarm("fox", true, true))));
+        assertEquals(
+                "hurt an armadillo",
+                NetherPortalRules.casualtyPhrase(List.of(new NetherPortalRules.AnimalHarm("armadillo", true, false))));
+        assertEquals(
+                "killed an ocelot",
+                NetherPortalRules.casualtyPhrase(List.of(new NetherPortalRules.AnimalHarm("ocelot", true, true))));
+        assertEquals(
+                "killed a cow, a pig, and a sheep",
+                NetherPortalRules.casualtyPhrase(List.of(
+                        new NetherPortalRules.AnimalHarm("cow", true, true),
+                        new NetherPortalRules.AnimalHarm("pig", true, true),
+                        new NetherPortalRules.AnimalHarm("sheep", true, true))));
+        assertEquals(
+                "killed a pig and hurt 2 chickens",
+                NetherPortalRules.casualtyPhrase(List.of(
+                        new NetherPortalRules.AnimalHarm("chicken", true, false),
+                        new NetherPortalRules.AnimalHarm("pig", true, true),
+                        new NetherPortalRules.AnimalHarm("chicken", true, false))));
+        assertEquals(
+                "killed 2 cows and Bessie",
+                NetherPortalRules.casualtyPhrase(List.of(
+                        new NetherPortalRules.AnimalHarm("cow", true, true),
+                        new NetherPortalRules.AnimalHarm("Bessie", false, true),
+                        new NetherPortalRules.AnimalHarm("cow", true, true))));
+        assertEquals(
+                "killed Bessie and Bessie",
+                NetherPortalRules.casualtyPhrase(List.of(
+                        new NetherPortalRules.AnimalHarm("Bessie", false, true),
+                        new NetherPortalRules.AnimalHarm("Bessie", false, true))));
+        assertEquals(
+                "hurt a happy ghast and a trader llama",
+                NetherPortalRules.casualtyPhrase(List.of(
+                        new NetherPortalRules.AnimalHarm("happy ghast", true, false),
+                        new NetherPortalRules.AnimalHarm("trader llama", true, false))));
     }
 }

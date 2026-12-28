@@ -51,7 +51,7 @@ public final class EhmTags {
     }
 
     public static boolean inStructure(ServerLevel level, BlockPos pos, TagKey<Structure> tag) {
-        return level.structureManager().getStructureWithPieceAt(pos, tag).isValid();
+        return level.structureManager().getStructureWithPieceAt(pos, tag) != null;
     }
 
     private static TagKey<Block> block(String path) {

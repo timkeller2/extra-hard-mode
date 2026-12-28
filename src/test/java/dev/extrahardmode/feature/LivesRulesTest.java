@@ -20,6 +20,14 @@ class LivesRulesTest {
         assertEquals(0, LivesRules.spend(1));
         assertEquals(-1, LivesRules.spend(0));
         assertEquals(-4, LivesRules.spend(-3));
+        assertEquals(-7, LivesRules.spend(-6));
+        assertEquals(-7, LivesRules.spend(-7));
+        assertEquals(-8, LivesRules.spend(-8));
+        assertEquals(-6, LivesRules.restore(-7));
+        assertEquals(-6, LivesRules.restore(-8));
+        assertEquals(-6, LivesRules.restore(-20));
+        assertEquals(-5, LivesRules.restore(-6));
+        assertEquals(4, LivesRules.restore(3));
         assertTrue(LivesRules.canRestore(4, 5));
         assertFalse(LivesRules.canRestore(5, 5));
         assertTrue(LivesRules.canRestore(-1, 0));
@@ -51,6 +59,9 @@ class LivesRulesTest {
         assertEquals("You are down 1 heart.", LivesRules.deathMessage(-1));
         assertEquals("You are down 4 hearts.", LivesRules.deathMessage(-4));
         String text = String.join(" ", EhmHelp.resolve("combat").lines());
+        assertTrue(text.contains("down to -7"));
+        assertTrue(text.contains("spends nothing more"));
+        assertTrue(text.contains("below -6 sets it to -6"));
         assertTrue(text.contains("above -1 says how many lives remain"));
         assertTrue(text.contains("you are down that many hearts"));
         assertFalse(text.contains("You lose"));

@@ -259,7 +259,7 @@ public final class ChunkClear {
             player.connection.send(new ClientboundSetTitleTextPacket(title));
             player.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));
             fireworks(playerLevel, player, ChunkClearRules.VICTORY_FIREWORKS);
-            playTo(player, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.UI, 1.0F, 1.0F);
+            playTo(player, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE.value(), SoundSource.UI, 1.0F, 1.0F);
         }
         creditsAtTick = server.overworld().getGameTime() + ChunkClearRules.CREDITS_DELAY_TICKS;
     }
@@ -283,7 +283,7 @@ public final class ChunkClear {
         for (int i = 0; i < count; i++) {
             DyeColor color = colors[random.nextInt(colors.length)];
             IntArrayList fireworkColors = new IntArrayList();
-            fireworkColors.add(color.getFireworkColor());
+            fireworkColors.add(FireworkExplosion.defaultFireworkTint(color));
             FireworkExplosion burst = new FireworkExplosion(
                     FireworkExplosion.Shape.STAR, fireworkColors, new IntArrayList(), true, true);
             ItemStack rocket = new ItemStack(Items.FIREWORK_ROCKET);

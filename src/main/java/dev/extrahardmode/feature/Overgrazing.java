@@ -24,7 +24,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.entity.Display;
@@ -366,9 +366,9 @@ public final class Overgrazing implements FeatureModule {
             BlockState grass = Blocks.GRASS_BLOCK.defaultBlockState();
             level.levelEvent(2001, pos, Block.getId(grass));
             level.setBlock(pos, Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);
-            SoundType sound = grass.getSoundType();
-            level.playSound(
-                    null, pos, sound.getBreakSound(), SoundSource.BLOCKS, sound.getVolume(), sound.getPitch());
+            BlockSoundSet sound = grass.getSounds(level);
+            sound.breakSound().ifPresent(breakSound -> level.playSound(
+                    null, pos, breakSound, SoundSource.BLOCKS, sound.volume(), sound.pitch()));
         }
         level.broadcastEntityEvent(animal, (byte) 10);
         animal.gameEvent(GameEvent.EAT);

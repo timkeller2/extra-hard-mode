@@ -22,7 +22,7 @@ public final class CouncilBountyHud {
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, ELEMENT_ID, CouncilBountyHud::extract);
     }
 
-    static void extract(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker delta) {
+    static void extract(GuiGraphicsExtractor graphics) {
         ClientboundCouncilBountyPayload bounty = ExtraHardModeClient.lastCouncilBounty();
         if (bounty == null || !bounty.visible()) {
             return;

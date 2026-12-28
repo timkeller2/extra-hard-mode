@@ -24,7 +24,7 @@ public final class CowMilkLookHud {
         HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ELEMENT_ID, CowMilkLookHud::extract);
     }
 
-    static void extract(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker delta) {
+    static void extract(GuiGraphicsExtractor graphics) {
         ClientboundSyncPayload sync = ExtraHardModeClient.lastSync();
         if (sync != null && !sync.worldActive()) {
             return;

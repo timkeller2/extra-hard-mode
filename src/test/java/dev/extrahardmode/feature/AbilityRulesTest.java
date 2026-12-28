@@ -379,6 +379,7 @@ class AbilityRulesTest {
         assertTrue(AbilityRules.helpFallback(AbilityRules.RESTORE_LIFE).contains("Two or more diamonds in hand add +2"));
         assertFalse(AbilityRules.helpFallback(AbilityRules.RESTORE_LIFE).contains("diamond block"));
         assertTrue(AbilityRules.helpFallback(AbilityRules.RESTORE_LIFE).contains("still needed for full lives"));
+        assertTrue(AbilityRules.helpFallback(AbilityRules.RESTORE_LIFE).contains("below -6"));
         assertFalse(AbilityRules.helpFallback(AbilityRules.RESTORE_LIFE).contains("consumed"));
         assertTrue(AbilityRules.indexHelpFallback().contains("Diamond: Restore Life"));
         assertFalse(AbilityRules.indexHelpFallback().contains("Diamond block"));

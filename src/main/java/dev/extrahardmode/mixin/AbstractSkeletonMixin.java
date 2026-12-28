@@ -3,6 +3,7 @@ package dev.extrahardmode.mixin;
 import dev.extrahardmode.feature.monster.Skeletons;
 import dev.extrahardmode.world.WorldGate;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
@@ -41,7 +42,7 @@ public abstract class AbstractSkeletonMixin {
     }
 
     @Inject(method = "performRangedAttack", at = @At("RETURN"), require = 0)
-    private void ehm$warnIfShotRedirectMissing(CallbackInfo ci) {
+    private void ehm$warnIfShotRedirectMissing(LivingEntity target, float power, CallbackInfo ci) {
         AbstractSkeleton self = (AbstractSkeleton) (Object) this;
         if (!(self.level() instanceof ServerLevel level) || !WorldGate.isModuleActive(level, Skeletons.ID)) {
             return;

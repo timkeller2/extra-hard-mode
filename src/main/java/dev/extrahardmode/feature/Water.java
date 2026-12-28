@@ -165,7 +165,7 @@ public final class Water implements FeatureModule {
             return true;
         }
         if (state.getBlock() instanceof LiquidBlockContainer container
-                && container.canPlaceLiquid(null, level, pos, state, fluid)) {
+                && container.canPlaceLiquid(null, level, pos, state, fluid.defaultFluidState())) {
             return true;
         }
         return state.is(BlockTags.WASHED_AWAY_BY_FLUIDS);
@@ -179,11 +179,10 @@ public final class Water implements FeatureModule {
         if (!(state.getBlock() instanceof LiquidBlockContainer container)) {
             return false;
         }
-        if (container.canPlaceLiquid(null, level, pos, state, fluid)) {
+        if (container.canPlaceLiquid(null, level, pos, state, fluid.defaultFluidState())) {
             return true;
         }
-        FluidState fluidState = state.getFluidState();
-        return fluidState.isSource() && fluid.isSame(fluidState.getType());
+        return state.getFluidState().isSourceOfType(fluid);
     }
 
     public static void mark(ServerLevel level, BlockPos pos) {
@@ -215,15 +214,15 @@ public final class Water implements FeatureModule {
     }
 
     public static FluidState flowingFluid(Fluid fluid) {
-        return (isLava(fluid) ? Fluids.FLOWING_LAVA : Fluids.FLOWING_WATER).getFlowing(7, false);
+        return (isLava(fluid) ? Fluids.LAVA : Fluids.WATER).getFlowing(7);
     }
 
     public static boolean isWater(Fluid fluid) {
-        return fluid != null && (fluid == Fluids.WATER || fluid == Fluids.FLOWING_WATER || fluid.isSame(Fluids.WATER));
+        return fluid == Fluids.WATER;
     }
 
     public static boolean isLava(Fluid fluid) {
-        return fluid != null && (fluid == Fluids.LAVA || fluid == Fluids.FLOWING_LAVA || fluid.isSame(Fluids.LAVA));
+        return fluid == Fluids.LAVA;
     }
 
     public static Fluid fluidOfBucket(Item item) {

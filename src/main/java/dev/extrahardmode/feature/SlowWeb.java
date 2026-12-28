@@ -230,7 +230,8 @@ public final class SlowWeb {
             }
             ManaAbilities.applySlow(living, shot.power, duration, level);
         }
-        level.playSound(null, net.minecraft.core.BlockPos.containing(impact), SoundEvents.COBWEB_HIT, SoundSource.PLAYERS, 1.0F, 0.9F);
+        SoundEvents.COBWEB.hitSound().ifPresent(sound -> level.playSound(
+                null, net.minecraft.core.BlockPos.containing(impact), sound, SoundSource.PLAYERS, 1.0F, 0.9F));
         level.sendParticles(ParticleTypes.ITEM_COBWEB, impact.x, impact.y, impact.z, 24, 0.6, 0.6, 0.6, 0.04);
         level.sendParticles(
                 new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, Blocks.COBWEB.defaultBlockState()),

@@ -20,7 +20,7 @@ public final class GlowBerryLookHud {
         HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ELEMENT_ID, GlowBerryLookHud::extract);
     }
 
-    static void extract(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker delta) {
+    static void extract(GuiGraphicsExtractor graphics) {
         ClientboundGlowBerryLookPayload look = ExtraHardModeClient.lastGlowBerryLook();
         if (look == null || !look.visible() || look.remainingTicks() <= 0) {
             return;

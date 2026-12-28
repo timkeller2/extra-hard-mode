@@ -114,18 +114,15 @@ tasks.register("deployJar") {
 	description = "Copy the remapped Tougher jar to the local server, the client mods folder, and S:/Dist/Minecraft Tougher Mod."
 	dependsOn("assemble")
 	doLast {
+		val expected = "tougher-${project.version}.jar"
 		val src = layout.buildDirectory
 				.dir("libs")
 				.get()
 				.asFile
-				.listFiles()
-				?.firstOrNull { file ->
-					file.isFile
-							&& file.name.startsWith("tougher-")
-							&& file.name.endsWith(".jar")
-							&& !file.name.contains("sources")
-				}
-				?: error("No Tougher jar in build/libs")
+				.resolve(expected)
+		if (!src.isFile) {
+			error("No $expected in build/libs")
+		}
 		val failed = mutableListOf<String>()
 		for (dir in deployDirs) {
 			dir.mkdirs()

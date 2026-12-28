@@ -16,7 +16,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.commands.Commands;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -185,7 +185,7 @@ public final class EhmNetworking {
 
     private static void onConfig(ServerboundConfigPayload payload, ServerPlayNetworking.Context context) {
         ServerPlayer player = context.player();
-        boolean ops = Commands.LEVEL_ADMINS.check(player.permissions());
+        boolean ops = CommandPermissionLevels.LEVEL_ADMINS.check(player.permissions());
         if (!player.checkPermission(EhmPermissions.ADMIN, ops)) {
             return;
         }

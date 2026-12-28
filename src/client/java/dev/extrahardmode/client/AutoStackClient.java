@@ -106,7 +106,7 @@ public final class AutoStackClient {
      * Paints every excluded slot. A new GUI stratum puts the ink above the white hover
      * frame, which otherwise covers the ring around the slot under the cursor.
      */
-    public static void drawExcluded(GuiGraphicsExtractor graphics, List<Slot> slots) {
+    public static void drawExcluded(GuiGraphicsExtractor graphics, List<Slot> slots, int left, int top) {
         if (graphics == null || slots == null || slots.isEmpty()) {
             return;
         }
@@ -119,7 +119,7 @@ public final class AutoStackClient {
                 graphics.nextStratum();
                 raised = true;
             }
-            outline(graphics, slot);
+            outline(graphics, slot, left, top);
         }
     }
 
@@ -147,8 +147,8 @@ public final class AutoStackClient {
      * One-pixel ring on the slot frame, one pixel outside the item. A later GUI stratum
      * keeps that pixel visible over the white hover border.
      */
-    private static void outline(GuiGraphicsExtractor graphics, Slot slot) {
-        graphics.outline(slot.x - 1, slot.y - 1, 18, 18, OUTLINE);
+    private static void outline(GuiGraphicsExtractor graphics, Slot slot, int left, int top) {
+        graphics.outline(slot.x + left - 1, slot.y + top - 1, 18, 18, OUTLINE);
     }
 
     private static void watchChest(Minecraft client) {

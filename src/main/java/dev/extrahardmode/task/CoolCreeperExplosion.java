@@ -89,8 +89,8 @@ public final class CoolCreeperExplosion {
     private void spawnFirework() {
         ItemStack stack = new ItemStack(Items.FIREWORK_ROCKET);
         IntList colors = new IntArrayList();
-        colors.add(DyeColor.LIME.getFireworkColor());
-        colors.add(DyeColor.BLACK.getFireworkColor());
+        colors.add(FireworkExplosion.defaultFireworkTint(DyeColor.LIME));
+        colors.add(FireworkExplosion.defaultFireworkTint(DyeColor.BLACK));
         stack.set(
                 DataComponents.FIREWORKS,
                 new Fireworks(

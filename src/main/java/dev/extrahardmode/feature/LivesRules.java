@@ -2,7 +2,9 @@ package dev.extrahardmode.feature;
 
 /**
  * Shared life pool. {@code player.death.lives} below 0 is off. 0 or above is on.
- * Each death spends one, and the count can go below 0. Below 0, base health falls.
+ * Each death spends one, down to {@link #MIN_LIVES}. At that count a death spends nothing more.
+ * A restored life that would still sit below {@link #RESTORE_FLOOR} is raised to that floor.
+ * Below 0, base health falls.
  * A death tells the player the lives still left, or how many hearts they are down.
  * Minecraft-free so JUnit can cover the count.
  */
@@ -15,6 +17,15 @@ public final class LivesRules {
 
     /** Lowest base max health once lives are negative, 3 hearts. Armor still adds. */
     public static final double MIN_BASE_HEALTH = 6.0;
+
+    /** A death cannot take the count below this. Further deaths spend nothing. */
+    public static final int MIN_LIVES = -7;
+
+    /**
+     * A restore whose result would still be below this is raised to it.
+     * One life from -7 lands on -6. A count already below -7 jumps to -6.
+     */
+    public static final int RESTORE_FLOOR = -6;
 
     /** A life can be bought back only while experience level is above this. */
     public static final int RECOVERY_LEVEL = 32;
@@ -82,9 +93,27 @@ public final class LivesRules {
         return Math.max(0, food);
     }
 
-    /** One death. The count is allowed to go negative. */
+    /** One death. The count can go negative, and it stops at {@link #MIN_LIVES}. */
     public static int spend(int lives) {
+        if (lives <= MIN_LIVES) {
+            return lives;
+        }
         return lives - 1;
+    }
+
+    /**
+     * One life back. When that step would still leave the count below {@link #RESTORE_FLOOR},
+     * the count is set to the floor instead.
+     */
+    public static int restore(int lives) {
+        long next = (long) lives + 1L;
+        if (next < RESTORE_FLOOR) {
+            return RESTORE_FLOOR;
+        }
+        if (next > Integer.MAX_VALUE) {
+            return Integer.MAX_VALUE;
+        }
+        return (int) next;
     }
 
     /**

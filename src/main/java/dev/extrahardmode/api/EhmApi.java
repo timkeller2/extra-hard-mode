@@ -5,7 +5,7 @@ import dev.extrahardmode.config.ConfigManager;
 import dev.extrahardmode.config.WorldConfig;
 import dev.extrahardmode.player.EhmAttachments;
 import dev.extrahardmode.world.WorldGate;
-import net.minecraft.commands.Commands;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -39,7 +39,7 @@ public final class EhmApi {
         if (config.creativeBypasses() && player.isCreative()) {
             return true;
         }
-        if (config.operatorsBypass() && Commands.LEVEL_GAMEMASTERS.check(player.permissions())) {
+        if (config.operatorsBypass() && CommandPermissionLevels.LEVEL_GAMEMASTERS.check(player.permissions())) {
             return true;
         }
         return config.checkPermission() && player.checkPermission(EhmPermissions.BYPASS, false);

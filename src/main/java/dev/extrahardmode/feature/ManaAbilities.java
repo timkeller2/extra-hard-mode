@@ -1713,7 +1713,8 @@ public final class ManaAbilities implements FeatureModule {
         double x = target.getX();
         double y = target.getY() + target.getBbHeight() * 0.5;
         double z = target.getZ();
-        level.playSound(null, target.blockPosition(), SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, 0.7F, 1.6F);
+        SoundEvents.AMETHYST_BLOCK.hitSound().ifPresent(sound -> level.playSound(
+                null, target.blockPosition(), sound, SoundSource.PLAYERS, 0.7F, 1.6F));
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, x, y, z, 10, 0.4, 0.45, 0.4, 0.04);
         level.sendParticles(
                 ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0.78F, 0.48F, 1.0F),
@@ -2186,7 +2187,8 @@ public final class ManaAbilities implements FeatureModule {
         }
         spendCast(player, Items.STRING, AbilityRules.SLOW, castPower);
         SlowWeb.launch(player, castPower);
-        castEffect(player, SoundEvents.COBWEB_PLACE, ParticleTypes.ITEM_COBWEB, ParticleTypes.WHITE_ASH);
+        SoundEvents.COBWEB.placeSound().ifPresent(sound -> castEffect(
+                player, sound.value(), ParticleTypes.ITEM_COBWEB, ParticleTypes.WHITE_ASH));
         tellAbilityUse(player, AbilityRules.SLOW, castPower);
         return true;
     }

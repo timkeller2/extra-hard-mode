@@ -125,7 +125,7 @@ public final class PigMen implements FeatureModule {
         }
         if (level.structureManager()
                 .getStructureWithPieceAt(bolt.blockPosition(), SpawnReplaceService.NO_SPAWN_REPLACEMENT_STRUCTURES)
-                .isValid()) {
+                != null) {
             return;
         }
         int count = lightningCount(bolt.getRandom().nextInt(10));

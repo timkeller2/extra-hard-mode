@@ -93,7 +93,7 @@ public final class BossRayRenderer {
         }
     }
 
-    static void collect(net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext context) {
+    static void collect(net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext context) {
         if (RAYS.isEmpty() || context.poseStack() == null || context.levelState() == null) {
             return;
         }

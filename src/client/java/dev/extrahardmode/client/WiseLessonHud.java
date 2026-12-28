@@ -23,7 +23,7 @@ public final class WiseLessonHud {
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, ELEMENT_ID, WiseLessonHud::extract);
     }
 
-    static void extract(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker delta) {
+    static void extract(GuiGraphicsExtractor graphics) {
         ClientboundWiseLessonPayload lesson = ExtraHardModeClient.lastWiseLesson();
         if (lesson == null || !lesson.visible()) {
             return;

@@ -2,9 +2,6 @@ package dev.extrahardmode.command;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
@@ -24,9 +21,14 @@ import dev.extrahardmode.world.WorldGate;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -84,14 +86,14 @@ public final class EhmCommands {
         "enchanting"
     };
 
-    private static final SuggestionProvider<CommandSourceStack> MODULE_SUGGESTOR =
-            (context, builder) -> SharedSuggestionProvider.suggest(MODULE_SUGGESTIONS, builder);
+    private static final SuggestionProvider<CommandSourceStack> MODULE_SUGGESTOR = SuggestionProviders.serverOnly(
+            (server, context, builder) -> SuggestionContext.suggest(MODULE_SUGGESTIONS, builder));
 
-    private static final SuggestionProvider<CommandSourceStack> TOPIC_SUGGESTOR =
-            (context, builder) -> SharedSuggestionProvider.suggest(EhmHelp.topicSuggestions(), builder);
+    private static final SuggestionProvider<CommandSourceStack> TOPIC_SUGGESTOR = SuggestionProviders.serverOnly(
+            (server, context, builder) -> SuggestionContext.suggest(EhmHelp.topicSuggestions(), builder));
 
-    private static final SuggestionProvider<CommandSourceStack> ABILITY_SUGGESTOR =
-            (context, builder) -> SharedSuggestionProvider.suggest(AbilityRules.abilityTopics(), builder);
+    private static final SuggestionProvider<CommandSourceStack> ABILITY_SUGGESTOR = SuggestionProviders.serverOnly(
+            (server, context, builder) -> SuggestionContext.suggest(AbilityRules.abilityTopics(), builder));
 
     private EhmCommands() {}
 
@@ -109,14 +111,14 @@ public final class EhmCommands {
                         .executes(EhmCommands::featureHelp)
                         .then(Commands.literal("ability").executes(EhmCommands::abilityHelp))
                         .then(Commands.literal("homes").executes(EhmCommands::homesHelp))
-                        .then(Commands.argument("topic", StringArgumentType.greedyString())
+                        .then(Commands.argument("topic", StringArgument.greedyString())
                                 .suggests(TOPIC_SUGGESTOR)
                                 .executes(EhmCommands::topicHelp)))
                 .then(Commands.literal("ability")
                         .executes(EhmCommands::abilityHelp)
                         .then(Commands.literal("help")
                                 .executes(EhmCommands::abilityHelp)
-                                .then(Commands.argument("name", StringArgumentType.greedyString())
+                                .then(Commands.argument("name", StringArgument.greedyString())
                                         .suggests(ABILITY_SUGGESTOR)
                                         .executes(EhmCommands::abilityTopicHelp))))
                 .then(Commands.literal("homes")
@@ -134,17 +136,17 @@ public final class EhmCommands {
                 .then(Commands.literal("debug").executes(EhmCommands::debug))
                 .then(Commands.literal("bypass").executes(EhmCommands::bypass))
                 .then(Commands.literal("set")
-                        .then(Commands.argument("module", StringArgumentType.word())
+                        .then(Commands.argument("module", StringArgument.word())
                                 .suggests(MODULE_SUGGESTOR)
-                                .then(Commands.argument("value", BoolArgumentType.bool())
+                                .then(Commands.argument("value", BooleanArgument.bool())
                                         .executes(EhmCommands::setModule))))
                 .then(Commands.literal("set-world")
-                        .then(Commands.argument("value", BoolArgumentType.bool()).executes(EhmCommands::setWorld)))
+                        .then(Commands.argument("value", BooleanArgument.bool()).executes(EhmCommands::setWorld)))
                 .then(Commands.literal("enable").executes(context -> setWorldEnabled(context, true)))
                 .then(Commands.literal("disable").executes(context -> setWorldEnabled(context, false)))
                 .then(Commands.literal("areas")
                         .executes(EhmCommands::areasStatus)
-                        .then(Commands.argument("count", IntegerArgumentType.integer(0))
+                        .then(Commands.argument("count", IntegerArgument.integer(0))
                                 .executes(EhmCommands::setAreas)));
         var node = dispatcher.register(root);
         dispatcher.register(Commands.literal("ehm").redirect(node));
@@ -152,12 +154,12 @@ public final class EhmCommands {
 
     private static boolean canStaff(CommandSourceStack source) {
         return source.checkPermission(EhmPermissions.ADMIN, false)
-                || Commands.LEVEL_GAMEMASTERS.check(source.permissions());
+                || CommandPermissionLevels.LEVEL_GAMEMASTERS.check(source.permissions());
     }
 
     private static boolean canBypassCommand(CommandSourceStack source) {
         return source.checkPermission(EhmPermissions.BYPASS, false)
-                || Commands.LEVEL_GAMEMASTERS.check(source.permissions());
+                || CommandPermissionLevels.LEVEL_GAMEMASTERS.check(source.permissions());
     }
 
     private static int denyStaff(CommandSourceStack source) {
@@ -172,7 +174,7 @@ public final class EhmCommands {
     }
 
     private static int topicHelp(CommandContext<CommandSourceStack> context) {
-        String topic = StringArgumentType.getString(context, "topic");
+        String topic = StringArgument.getString(context, "topic");
         EhmHelp.Page page = EhmHelp.resolve(topic);
         if (page == null) {
             context.getSource()
@@ -188,7 +190,7 @@ public final class EhmCommands {
     }
 
     private static int abilityTopicHelp(CommandContext<CommandSourceStack> context) {
-        String name = StringArgumentType.getString(context, "name");
+        String name = StringArgument.getString(context, "name");
         String ability = AbilityRules.abilityByTopic(name);
         if (ability == null) {
             context.getSource()
@@ -304,7 +306,7 @@ public final class EhmCommands {
         if (!canStaff(context.getSource())) {
             return denyStaff(context.getSource());
         }
-        int goal = IntegerArgumentType.getInteger(context, "count");
+        int goal = IntegerArgument.getInteger(context, "count");
         MinecraftServer server = context.getSource().getServer();
         ServerLevel overworld = server.overworld();
         ConfigManager.world(overworld).setChunkClearGoal(goal);
@@ -390,16 +392,16 @@ public final class EhmCommands {
             return denyStaff(context.getSource());
         }
         ServerLevel level = context.getSource().getLevel();
-        Identifier moduleId = parseModule(StringArgumentType.getString(context, "module"));
+        Identifier moduleId = parseModule(StringArgument.getString(context, "module"));
         if (moduleId == null) {
             context.getSource()
                     .sendFailure(Component.translatableWithFallback(
                             "tougher.command.module.invalid",
                             "Invalid module id '%s'",
-                            StringArgumentType.getString(context, "module")));
+                            StringArgument.getString(context, "module")));
             return 0;
         }
-        boolean value = BoolArgumentType.getBool(context, "value");
+        boolean value = BooleanArgument.getBool(context, "value");
         WorldConfig config = ConfigManager.world(level);
         config.setModuleEnabled(moduleId, value);
         if (!saveAndSync(level)) {
@@ -421,7 +423,7 @@ public final class EhmCommands {
     }
 
     private static int setWorld(CommandContext<CommandSourceStack> context) {
-        return setWorldEnabled(context, BoolArgumentType.getBool(context, "value"));
+        return setWorldEnabled(context, BooleanArgument.getBool(context, "value"));
     }
 
     private static int setWorldEnabled(CommandContext<CommandSourceStack> context, boolean value) {

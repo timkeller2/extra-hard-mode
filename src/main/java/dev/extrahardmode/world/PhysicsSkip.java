@@ -32,7 +32,7 @@ public final class PhysicsSkip {
         }
         StructureStart start =
                 level.structureManager().getStructureWithPieceAt(pos, EhmTags.PHYSICS_PROTECTED_STRUCTURES);
-        if (start != null && start.isValid()) {
+        if (start != null) {
             return true;
         }
         BlockState state = level.getBlockState(pos);

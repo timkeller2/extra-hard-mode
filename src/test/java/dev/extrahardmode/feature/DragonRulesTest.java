@@ -39,6 +39,9 @@ class DragonRulesTest {
         assertFalse(DragonRules.allowEndPlace("minecraft:cobblestone"));
         assertFalse(DragonRules.allowEndPlace("minecraft:obsidian"));
         assertFalse(DragonRules.allowEndPlace(""));
+        assertTrue(DragonRules.allowEndPlace("minecraft:white_bed", true));
+        assertFalse(DragonRules.allowEndPlace("minecraft:white_bed", false));
+        assertTrue(DragonRules.allowEndPlace("minecraft:cobblestone", true));
     }
 
     @Test

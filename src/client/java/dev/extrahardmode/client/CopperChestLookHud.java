@@ -20,7 +20,7 @@ public final class CopperChestLookHud {
         HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ELEMENT_ID, CopperChestLookHud::extract);
     }
 
-    static void extract(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker delta) {
+    static void extract(GuiGraphicsExtractor graphics) {
         ClientboundCopperChestLookPayload look = ExtraHardModeClient.lastCopperChestLook();
         if (look == null || !look.visible() || look.label() == null || look.label().isEmpty()) {
             return;

@@ -9,7 +9,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudStatusBarHeightRegistr
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 
@@ -40,7 +40,7 @@ public final class ManaHud {
         return ManaHudRules.layout(crystals).height();
     }
 
-    static void extract(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker delta) {
+    static void extract(GuiGraphicsExtractor graphics) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || !shouldRender(minecraft.player)) {
             return;
@@ -68,7 +68,7 @@ public final class ManaHud {
             }
             if (extra) {
                 graphics.blitSprite(
-                        RenderPipelines.GUI_TEXTURED,
+                        GuiPipeline.TEXTURED,
                         CONTAINER,
                         x,
                         y,
@@ -77,7 +77,7 @@ public final class ManaHud {
                         ManaHudRules.PREVIEW_ALPHA);
             } else {
                 graphics.blitSprite(
-                        RenderPipelines.GUI_TEXTURED,
+                        GuiPipeline.TEXTURED,
                         CONTAINER,
                         x,
                         y,
@@ -114,7 +114,7 @@ public final class ManaHud {
         }
         if (alpha < 1.0F) {
             graphics.blitSprite(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     FULL,
                     x,
                     y,
@@ -123,7 +123,7 @@ public final class ManaHud {
                     alpha);
         } else {
             graphics.blitSprite(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     FULL,
                     x,
                     y,

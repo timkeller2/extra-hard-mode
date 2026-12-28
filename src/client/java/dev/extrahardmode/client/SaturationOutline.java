@@ -2,7 +2,7 @@ package dev.extrahardmode.client;
 
 import dev.extrahardmode.feature.SaturationOutlineRules;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 /** Gold rim around a hunger icon for the saturation it still holds. */
@@ -20,14 +20,14 @@ public final class SaturationOutline {
         }
         int color = SaturationOutlineRules.GOLD;
         int size = SaturationOutlineRules.ICON_SIZE;
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x - 1, y, size, size, color);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x + 1, y, size, size, color);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y - 1, size, size, color);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y + 1, size, size, color);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x - 1, y - 1, size, size, color);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x + 1, y - 1, size, size, color);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x - 1, y + 1, size, size, color);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x + 1, y + 1, size, size, color);
+        graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x - 1, y, size, size, color);
+        graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x + 1, y, size, size, color);
+        graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x, y - 1, size, size, color);
+        graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x, y + 1, size, size, color);
+        graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x - 1, y - 1, size, size, color);
+        graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x + 1, y - 1, size, size, color);
+        graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x - 1, y + 1, size, size, color);
+        graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x + 1, y + 1, size, size, color);
         if (partial) {
             graphics.disableScissor();
         }

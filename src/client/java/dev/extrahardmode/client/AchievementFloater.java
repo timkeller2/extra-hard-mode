@@ -36,7 +36,7 @@ public final class AchievementFloater {
         FLOATERS.clear();
     }
 
-    static void collect(net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext context) {
+    static void collect(net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext context) {
         if (FLOATERS.isEmpty()) {
             return;
         }

@@ -141,7 +141,7 @@ public final class Blazes implements FeatureModule {
     static boolean inFortress(ServerLevel level, BlockPos pos) {
         return level.structureManager()
                 .getStructureWithPieceAt(pos, holder -> holder.is(BuiltinStructures.FORTRESS))
-                .isValid();
+                != null;
     }
 
     static void maybeSpawnMagmaCube(Mob original, ServerLevel level, WorldConfig config) {

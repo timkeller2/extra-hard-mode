@@ -65,6 +65,7 @@ public final class Achievements implements FeatureModule {
     @Override
     public void serverTick(ServerLevel level) {
         for (ServerPlayer player : level.players()) {
+            Hunger.observeActivity(player);
             if ((level.getGameTime() + player.getId()) % AchievementRules.TICKS_PER_MINUTE == 0) {
                 tickMana(player);
             }
@@ -240,7 +241,7 @@ public final class Achievements implements FeatureModule {
     }
 
     static void tickMana(ServerPlayer player) {
-        if (!WorldGate.isModuleActive(player.level(), ID) || skipPlayer(player)) {
+        if (!WorldGate.isModuleActive(player.level(), ID) || skipPlayer(player) || Hunger.isAfk(player)) {
             return;
         }
         int level = manaLevel(player);
@@ -370,7 +371,7 @@ public final class Achievements implements FeatureModule {
         RandomSource random = player.getRandom();
         DyeColor color = DyeColor.values()[random.nextInt(DyeColor.values().length)];
         IntArrayList colors = new IntArrayList();
-        colors.add(color.getFireworkColor());
+        colors.add(FireworkExplosion.defaultFireworkTint(color));
         FireworkExplosion burst = new FireworkExplosion(
                 FireworkExplosion.Shape.STAR, colors, new IntArrayList(), true, true);
         ItemStack rocket = new ItemStack(Items.FIREWORK_ROCKET);

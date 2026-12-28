@@ -13,6 +13,7 @@ import dev.extrahardmode.feature.CaveIns;
 import dev.extrahardmode.feature.CopperChests;
 import dev.extrahardmode.feature.Dragon;
 import dev.extrahardmode.feature.Enchanting;
+import dev.extrahardmode.feature.EvokerVexSweep;
 import dev.extrahardmode.feature.Exploration;
 import dev.extrahardmode.feature.Explosions;
 import dev.extrahardmode.feature.FallingBlocks;
@@ -83,6 +84,7 @@ public class ExtraHardModeMod implements ModInitializer {
         FragileTools.register();
         EhmItems.register();
         EhmAttachments.register();
+        EvokerVexSweep.register();
         SpawnReplaceService.init();
         BiomeReplacements.register(FEATURES);
         EhmPermissions.register();

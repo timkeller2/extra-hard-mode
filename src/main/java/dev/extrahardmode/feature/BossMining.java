@@ -18,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Path;
@@ -139,16 +139,16 @@ public final class BossMining {
         }
         progress += added;
         if (level.getGameTime() % 4L == 0L) {
-            SoundType sound = state.getSoundType();
-            level.playSound(
+            BlockSoundSet sound = state.getSounds(level);
+            sound.hitSound().ifPresent(hit -> level.playSound(
                     null,
                     center.x,
                     center.y,
                     center.z,
-                    sound.getHitSound(),
+                    hit,
                     SoundSource.BLOCKS,
-                    (sound.getVolume() + 1.0F) / 8.0F,
-                    sound.getPitch());
+                    (sound.volume() + 1.0F) / 8.0F,
+                    sound.pitch()));
             mob.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT);
         }
         if (progress < 1.0F) {
