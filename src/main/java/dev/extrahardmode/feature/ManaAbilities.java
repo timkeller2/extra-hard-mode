@@ -102,6 +102,10 @@ public final class ManaAbilities implements FeatureModule {
     private static final Map<UUID, CastArm> CAST_CLICKS = new ConcurrentHashMap<>();
     /** A lone compass click, sent after the double-click window closes. */
     private static final Map<UUID, CompassGlance> COMPASS_GLANCE = new ConcurrentHashMap<>();
+    /** Last stored mana seen by the Battery reserve watcher. Absent means this player has not been seen yet. */
+    private static final Map<UUID, Double> LAST_BATTERY_MANA = new ConcurrentHashMap<>();
+    /** Players whose mana fell under half and who may still start Battery from the reserve slot. */
+    private static final Set<UUID> BATTERY_RESERVE_ARM = ConcurrentHashMap.newKeySet();
 
     private record CastArm(long tick, String itemId, boolean accepted) {}
 
@@ -126,6 +130,8 @@ public final class ManaAbilities implements FeatureModule {
                 SENSE_OUTLINE_VISIBLE.remove(player.getUUID());
                 CAST_CLICKS.remove(player.getUUID());
                 COMPASS_GLANCE.remove(player.getUUID());
+                LAST_BATTERY_MANA.remove(player.getUUID());
+                BATTERY_RESERVE_ARM.remove(player.getUUID());
             }
         });
     }
@@ -152,6 +158,7 @@ public final class ManaAbilities implements FeatureModule {
             tickGoldShimmer(player);
             tickEmpower(player);
             tickBattery(player);
+            watchBatteryReserve(player);
             tickLapisShield(player);
             tickFlight(player);
             tickPowerMine(player);
@@ -1174,7 +1181,8 @@ public final class ManaAbilities implements FeatureModule {
      * Air use of a quartz block. A click that can place the block never reaches this.
      * A second air click cancels. The cast spends the block and mana scaled by the cast level.
      * A short pool casts the highest level that mana can pay. Below 1 mana, nothing is spent.
-     * While mana is below the player's mana level it renews, and that spends a quartz block and that mana.
+     * While mana is below the player's mana level it renews from a quartz block in hand,
+     * or from the upper-left inventory slot when the hand is not a quartz block.
      */
     static boolean tryBattery(ServerPlayer player) {
         if (!player.getMainHandItem().is(Items.QUARTZ_BLOCK) || Achievements.skipPlayer(player)) {
@@ -1278,24 +1286,59 @@ public final class ManaAbilities implements FeatureModule {
 
     /**
      * Continues Battery when mana is still below the player's level.
-     * One quartz block in hand is required. A stack of two or more spends two and adds +2.
+     * A quartz block in hand uses the fresh-cast rule: one spends one, and two or more spend two for +2.
+     * When the hand is not a quartz block, the upper-left inventory slot spends one and adds nothing.
      * The renew spends the same scaled mana as a cast. Below 1 mana the battery ends and nothing is spent.
-     * A short pool renews at the highest level that mana can pay.
+     * A short pool renews at the highest level that mana can pay. A renew does not start the cooldown.
      */
     static boolean tryRenewBattery(ServerPlayer player) {
         if (player == null || !player.isAlive() || Achievements.skipPlayer(player) || batteryReachedLevel(player)) {
             return false;
         }
         ItemStack held = player.getMainHandItem();
-        if (!held.is(Items.QUARTZ_BLOCK)) {
+        boolean fromHand = held.is(Items.QUARTZ_BLOCK);
+        ItemStack stack = fromHand ? held : batteryReserve(player);
+        if (stack == null || !stack.is(Items.QUARTZ_BLOCK)) {
             return false;
         }
-        int count = held.getCount();
-        int take = AbilityRules.catalystConsumeCount(count);
-        if (take <= 0) {
+        int handCount = fromHand ? stack.getCount() : 0;
+        int reserveCount = fromHand ? 0 : stack.getCount();
+        int take = AbilityRules.batteryRenewConsumeCount(fromHand, handCount, reserveCount);
+        if (take <= 0 || stack.getCount() < take) {
             return false;
         }
-        int bonus = AbilityRules.catalystBonus(count);
+        return payAndStartBattery(
+                player, stack, take, AbilityRules.batteryRenewBonus(fromHand, handCount), false, !fromHand);
+    }
+
+    /** Upper-left backpack cell. Empty when that slot is missing. */
+    static ItemStack batteryReserve(ServerPlayer player) {
+        if (player == null) {
+            return ItemStack.EMPTY;
+        }
+        var inventory = player.getInventory();
+        if (inventory.getContainerSize() <= AbilityRules.BATTERY_RESERVE_SLOT) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack stack = inventory.getItem(AbilityRules.BATTERY_RESERVE_SLOT);
+        return stack == null ? ItemStack.EMPTY : stack;
+    }
+
+    /**
+     * Pays scaled mana, spends {@code take} from {@code stack}, and starts Battery.
+     * The last block taken from the reserve clears that slot. Practice, a negative level,
+     * and unaffordable mana spend nothing. Only an automatic start stamps the cooldown.
+     */
+    static boolean payAndStartBattery(
+            ServerPlayer player,
+            ItemStack stack,
+            int take,
+            int bonus,
+            boolean stampCooldown,
+            boolean fromReserve) {
+        if (player == null || stack == null || stack.isEmpty() || take <= 0 || stack.getCount() < take) {
+            return false;
+        }
         double desired = abilityPower(player, AbilityRules.BATTERY, bonus);
         double manaNow = Achievements.currentMana(player);
         double power = AbilityRules.castLevel(AbilityRules.BATTERY, desired, manaNow);
@@ -1306,12 +1349,104 @@ public final class ManaAbilities implements FeatureModule {
         }
         player.setAttached(EhmAttachments.EHM_MANA_CURRENT, Math.max(0.0, manaNow - cost));
         Achievements.sendMana(player);
-        held.shrink(take);
+        stack.shrink(take);
+        if (fromReserve && stack.isEmpty()) {
+            player.getInventory().setItem(AbilityRules.BATTERY_RESERVE_SLOT, ItemStack.EMPTY);
+        }
         recordAbilityUse(player, AbilityRules.BATTERY);
+        if (stampCooldown) {
+            putLong(
+                    player,
+                    EhmAttachments.EHM_ABILITY_LAST_USE,
+                    AbilityRules.BATTERY,
+                    player.level().getServer().overworld().getGameTime());
+        }
         startBattery(player, power, duration);
         castBattery(player);
         tellAbilityUse(player, AbilityRules.BATTERY, power);
         return true;
+    }
+
+    /**
+     * Starts Battery from the upper-left inventory slot when mana falls under half the mana level.
+     * The first sighting is not a fall. While Battery is on, a stored arm is cleared, so a cancel
+     * or a failed renew does not start it again until mana rises to half and falls.
+     * An armed episode retries until the cast works, mana returns to half, or the cast would only practice.
+     */
+    static void watchBatteryReserve(ServerPlayer player) {
+        if (player == null || !player.isAlive()) {
+            return;
+        }
+        UUID id = player.getUUID();
+        if (Achievements.skipPlayer(player) || !WorldGate.isModuleActive(player.level(), ID)) {
+            LAST_BATTERY_MANA.remove(id);
+            BATTERY_RESERVE_ARM.remove(id);
+            return;
+        }
+        double current = Achievements.currentMana(player);
+        Double previous = LAST_BATTERY_MANA.put(id, current);
+        if (previous == null) {
+            return;
+        }
+        if (batteryActive(player)) {
+            BATTERY_RESERVE_ARM.remove(id);
+            return;
+        }
+        int manaLevel = Achievements.manaLevel(player);
+        if (AbilityRules.fellBelowHalfMana(previous, current, manaLevel)) {
+            BATTERY_RESERVE_ARM.add(id);
+        }
+        if (!BATTERY_RESERVE_ARM.contains(id)) {
+            return;
+        }
+        if (!AbilityRules.belowHalfMana(current, manaLevel)) {
+            BATTERY_RESERVE_ARM.remove(id);
+            return;
+        }
+        if (startBatteryFromReserve(player)) {
+            BATTERY_RESERVE_ARM.remove(id);
+        }
+    }
+
+    /**
+     * Automatic Battery from the reserve slot. An empty slot, a running cooldown, or unaffordable
+     * mana leaves the episode armed and says nothing. A practice level ends the episode and spends nothing.
+     * Returns true when the episode should stop.
+     */
+    static boolean startBatteryFromReserve(ServerPlayer player) {
+        if (AbilityRules.practices(AbilityRules.BATTERY, abilityPower(player, AbilityRules.BATTERY, 0))) {
+            return true;
+        }
+        ItemStack reserve = batteryReserve(player);
+        if (reserve == null || !reserve.is(Items.QUARTZ_BLOCK)) {
+            return false;
+        }
+        int take = AbilityRules.batteryReserveConsumeCount(reserve.getCount());
+        if (take <= 0 || reserve.getCount() < take) {
+            return false;
+        }
+        ServerLevel overworld = player.level().getServer().overworld();
+        long now = overworld.getGameTime();
+        int remaining = AbilityRules.remainingCooldownTicks(
+                now,
+                lastUse(player, AbilityRules.BATTERY),
+                AbilityRules.cooldownTicks(
+                        AbilityRules.BATTERY, Achievements.manaLevel(player), uses(player, AbilityRules.BATTERY)));
+        if (remaining > 0) {
+            return false;
+        }
+        return payAndStartBattery(player, reserve, take, 0, true, true);
+    }
+
+    /** True when a timer renew can spend a quartz block from the hand or the reserve slot. */
+    static boolean batteryHoldsRenewSource(ServerPlayer player) {
+        if (player == null || batteryReachedLevel(player)) {
+            return false;
+        }
+        if (player.getMainHandItem().is(Items.QUARTZ_BLOCK)) {
+            return true;
+        }
+        return batteryReserve(player).is(Items.QUARTZ_BLOCK);
     }
 
     static boolean batteryReachedLevel(ServerPlayer player) {
@@ -3205,9 +3340,7 @@ public final class ManaAbilities implements FeatureModule {
                 AbilityRules.BATTERY,
                 remainingBattery(player),
                 player.getAttachedOrElse(EhmAttachments.EHM_BATTERY_BAR_MAX, 0),
-                AbilityRules.autoRenews(AbilityRules.BATTERY)
-                        && !batteryReachedLevel(player)
-                        && player.getMainHandItem().is(Items.QUARTZ_BLOCK));
+                AbilityRules.autoRenews(AbilityRules.BATTERY) && batteryHoldsRenewSource(player));
         addDuration(
                 effects,
                 AbilityRules.LAPIS_SHIELD,

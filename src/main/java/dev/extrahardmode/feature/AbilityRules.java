@@ -68,6 +68,11 @@ public final class AbilityRules {
     public static final String HONEY_BOTTLE_ID = "minecraft:honey_bottle";
     /** Hotbar + main inventory slots; excludes armor, offhand, and bundle contents. */
     public static final int MAIN_INVENTORY_SLOTS = 36;
+    /**
+     * Upper-left cell of the backpack, the first slot after the hotbar.
+     * Hotbar slots are 0–8, so this cell is never the item in hand.
+     */
+    public static final int BATTERY_RESERVE_SLOT = 9;
     /** Duration HUDs warn this many ticks before expiry unless the ability can auto-renew. */
     public static final int DURATION_WARN_TICKS = 15 * 20;
     public static final double FIRE_BASE_RANGE = 16.0;
@@ -751,6 +756,8 @@ public final class AbilityRules {
                     "Battery: While it lasts, mana regeneration is multiplied by 1 plus the square root of your ability level.",
                     "Battery: Double-right-click in the air again with a quartz block to cancel. It ends when your mana reaches your mana level.",
                     "Battery: It continues only while mana is below your level, you can pay that mana, and a quartz block is in hand. One block is consumed. Two in hand consume both and add +2.",
+                    "Battery: When your hand is not a quartz block, a stack in the upper-left inventory slot continues it and spends 1 block.",
+                    "Battery: When Battery is off and mana falls below half your mana level, that stack starts it and spends 1 block.",
                     "Battery: Continuing gains skill as if you cast it again.");
             case LAPIS_SHIELD -> List.of(
                     "Amethyst Shield: Double-right-click while holding an amethyst shard. A targeted character gets the shield. Otherwise it shields you.",
@@ -1119,6 +1126,44 @@ public final class AbilityRules {
     /** +{@link #CATALYST_BONUS} only when a fresh cast spends two catalysts. */
     public static int catalystBonus(int stackCount) {
         return stackCount >= 2 ? CATALYST_BONUS : 0;
+    }
+
+    /** The backpack reserve spends one quartz block and adds no catalyst bonus. */
+    public static int batteryReserveConsumeCount(int stackCount) {
+        return stackCount >= 1 ? 1 : 0;
+    }
+
+    /**
+     * Timer renew prefers a quartz block in hand. The reserve is used only when the hand is not one.
+     * A held stack still spends two for +2. The reserve always spends one and adds nothing.
+     */
+    public static int batteryRenewConsumeCount(boolean handIsQuartzBlock, int handCount, int reserveCount) {
+        if (handIsQuartzBlock) {
+            return catalystConsumeCount(handCount);
+        }
+        return batteryReserveConsumeCount(reserveCount);
+    }
+
+    /** +2 only when the renew spends a held stack. The reserve adds nothing. */
+    public static int batteryRenewBonus(boolean handIsQuartzBlock, int handCount) {
+        return handIsQuartzBlock ? catalystBonus(handCount) : 0;
+    }
+
+    /** True when stored mana is under half the mana level. A level of 0 is never under half. */
+    public static boolean belowHalfMana(double mana, int manaLevel) {
+        if (manaLevel <= 0) {
+            return false;
+        }
+        return mana + 1.0e-9 < manaLevel / 2.0;
+    }
+
+    /** True when mana crossed from at least half the mana level to under that half. */
+    public static boolean fellBelowHalfMana(double previous, double current, int manaLevel) {
+        if (manaLevel <= 0) {
+            return false;
+        }
+        double half = manaLevel / 2.0;
+        return previous + 1.0e-9 >= half && current + 1.0e-9 < half;
     }
 
     /** Auto-renew spends one held catalyst, and that one grants {@link #CATALYST_BONUS}. */

@@ -798,6 +798,25 @@ class AbilityRulesTest {
         assertEquals(0, AbilityRules.renewCatalystBonus(0));
         assertEquals(2, AbilityRules.renewCatalystBonus(1));
         assertEquals(2, AbilityRules.renewCatalystBonus(4));
+        assertEquals(9, AbilityRules.BATTERY_RESERVE_SLOT);
+        assertEquals(0, AbilityRules.batteryReserveConsumeCount(0));
+        assertEquals(1, AbilityRules.batteryReserveConsumeCount(1));
+        assertEquals(1, AbilityRules.batteryReserveConsumeCount(64));
+        assertEquals(2, AbilityRules.batteryRenewConsumeCount(true, 3, 64));
+        assertEquals(1, AbilityRules.batteryRenewConsumeCount(true, 1, 64));
+        assertEquals(1, AbilityRules.batteryRenewConsumeCount(false, 5, 1));
+        assertEquals(0, AbilityRules.batteryRenewConsumeCount(false, 5, 0));
+        assertEquals(2, AbilityRules.batteryRenewBonus(true, 2));
+        assertEquals(0, AbilityRules.batteryRenewBonus(true, 1));
+        assertEquals(0, AbilityRules.batteryRenewBonus(false, 64));
+        assertFalse(AbilityRules.belowHalfMana(0.0, 0));
+        assertFalse(AbilityRules.belowHalfMana(5.0, 10));
+        assertTrue(AbilityRules.belowHalfMana(4.999, 10));
+        assertFalse(AbilityRules.fellBelowHalfMana(4.0, 3.0, 10));
+        assertFalse(AbilityRules.fellBelowHalfMana(5.0, 5.0, 10));
+        assertTrue(AbilityRules.fellBelowHalfMana(5.0, 4.999, 10));
+        assertTrue(AbilityRules.fellBelowHalfMana(10.0, 0.0, 10));
+        assertFalse(AbilityRules.fellBelowHalfMana(1.0, 0.0, 0));
     }
 
     @Test

@@ -520,6 +520,7 @@ public final class EhmHelp {
                         "Abilities: A quartz block double-right-clicked in the air casts Battery. It costs 1 mana times its level divided by 6, rounded up.",
                         "Abilities: With at least 1 mana, a short pool casts the highest level that mana can pay. 1 mana reaches level 6, and 2 mana reaches level 12.",
                         "Abilities: Battery lasts 2 minutes per level. Regen is 1 plus the square root of that level. It stops at your mana level. A renew spends mana and spends 1 block, or 2 from a stack.",
+                        "Abilities: When your hand is not a quartz block, the upper-left inventory slot renews Battery and spends 1. Below half your mana level, that stack starts Battery and spends 1.",
                         "Abilities: An amethyst shard casts Amethyst Shield. It lasts 20 seconds per level and absorbs that much damage before armor.",
                         "Abilities: It costs 1 mana times its level divided by 6, rounded up.",
                         "Abilities: One fuel kind costs 1 per 3 points blocked, two kinds 1 per 5, and all three 1 per 7, rounded up. Fuels are amethyst, lapis, and each 20 seconds left.",

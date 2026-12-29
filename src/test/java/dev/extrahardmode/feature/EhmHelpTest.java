@@ -61,6 +61,8 @@ class EhmHelpTest {
         assertTrue(String.join(" ", lines).contains("square root of that level"));
         assertTrue(String.join(" ", lines).contains("stops at your mana level"));
         assertTrue(String.join(" ", lines).contains("spends 1 block, or 2 from a stack"));
+        assertTrue(String.join(" ", lines).contains("upper-left inventory slot"));
+        assertTrue(String.join(" ", lines).contains("half your mana level"));
         assertTrue(String.join(" ", lines).contains("casts Amethyst Shield"));
         assertTrue(String.join(" ", lines).contains("20 seconds per level"));
         assertTrue(String.join(" ", lines).contains("1 minute per level"));
