@@ -15,6 +15,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -31,11 +32,14 @@ import dev.extrahardmode.world.GlowBerryMealData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.InteractionHand;
@@ -96,6 +100,11 @@ public final class AntiFarming implements FeatureModule {
     public static final double FLOAT_TEXT_RISE = 0.02;
     public static final int FLOAT_TEXT_GREEN = 0x00FF00;
     public static final int FLOAT_TEXT_RED = 0xFF2020;
+    /** How long a freed soul keeps rising after nether wart is harvested. */
+    private static final int SOUL_RISE_TICKS = 24;
+    /** Blocks the spirit climbs from the top of the sand. */
+    private static final double SOUL_RISE_BLOCKS = 2.75;
+    private static final List<RisingSoul> RISING_SOULS = new ArrayList<>();
 
     @Override
     public Identifier id() {
@@ -106,6 +115,7 @@ public final class AntiFarming implements FeatureModule {
     public void bootstrap(FeatureBus bus) {
         bus.listen(UseBlockCallback.EVENT, ID, AntiFarming::onUseBlock);
         bus.listen(UseItemCallback.EVENT, ID, AntiFarming::onUseItem);
+        bus.listen(PlayerBlockBreakEvents.BEFORE, ID, AntiFarming::onSoulSandBreak);
         bus.listen(PlayerBlockBreakEvents.AFTER, ID, AntiFarming::onCropBroken);
         bus.listen(ServerLivingEntityEvents.ALLOW_DEATH, ID, AntiFarming::onAllowDeath);
         bus.listen(LootTableEvents.MODIFY_DROPS, ID, AntiFarming::onModifyDrops);
@@ -113,7 +123,14 @@ public final class AntiFarming implements FeatureModule {
     }
 
     @Override
+    public void onWorldUnload(ServerLevel level) {
+        Identifier dimension = level.dimension().identifier();
+        RISING_SOULS.removeIf(soul -> dimension.equals(soul.dimension()));
+    }
+
+    @Override
     public void serverTick(ServerLevel level) {
+        tickRisingSouls(level);
         for (ServerPlayer player : level.players()) {
             tickSoilLook(player);
             tickGlowBerryLook(player);
@@ -629,6 +646,21 @@ public final class AntiFarming implements FeatureModule {
         data.setLastCrop(soil, cropKey(harvested));
     }
 
+    /** A placed soul sand block rolls the same spirit release as a harvest. */
+    public static void onSoulSandPlaced(BlockPlaceContext context, Block block) {
+        if (block != Blocks.SOUL_SAND
+                || !(context.getLevel() instanceof ServerLevel level)
+                || !WorldGate.isModuleActive(level, ID)) {
+            return;
+        }
+        if (!(context.getPlayer() instanceof ServerPlayer player)
+                || player.isSpectator()
+                || EhmApi.playerBypasses(player)) {
+            return;
+        }
+        tryReleaseSoulSand(level, context.getClickedPos());
+    }
+
     public static void onCropPlanted(BlockPlaceContext context, Block block) {
         if (!(context.getLevel() instanceof ServerLevel level) || !WorldGate.isModuleActive(level, ID)) {
             return;
@@ -820,6 +852,28 @@ public final class AntiFarming implements FeatureModule {
                         : ClientboundGlowBerryLookPayload.HIDDEN);
     }
 
+    /**
+     * A successful roll cancels the break and leaves sand. A miss lets the break finish.
+     * Returning true allows the break.
+     */
+    static boolean onSoulSandBreak(
+            net.minecraft.world.level.Level world,
+            Player player,
+            BlockPos pos,
+            BlockState state,
+            net.minecraft.world.level.block.entity.BlockEntity blockEntity) {
+        if (!(world instanceof ServerLevel level)
+                || !WorldGate.isModuleActive(level, ID)
+                || state.getBlock() != Blocks.SOUL_SAND) {
+            return true;
+        }
+        if (player instanceof ServerPlayer serverPlayer
+                && (serverPlayer.isSpectator() || EhmApi.playerBypasses(serverPlayer))) {
+            return true;
+        }
+        return !tryReleaseSoulSand(level, pos);
+    }
+
     static void onCropBroken(
             net.minecraft.world.level.Level world,
             Player player,
@@ -830,6 +884,10 @@ public final class AntiFarming implements FeatureModule {
             return;
         }
         if (player instanceof ServerPlayer serverPlayer && EhmApi.playerBypasses(serverPlayer)) {
+            return;
+        }
+        if (state.getBlock() == Blocks.NETHER_WART) {
+            releaseSoulSand(level, pos);
             return;
         }
         if (!isFarmHarvestBlock(state.getBlock())) {
@@ -843,6 +901,74 @@ public final class AntiFarming implements FeatureModule {
             tool.hurtAndBreak(CropGrowthRules.HOE_INSTANT_HARVEST_DAMAGE, serverPlayer, EquipmentSlot.MAINHAND);
         }
     }
+
+    /**
+     * A d100 of 1–100 above the clock's crop loss rate frees the soul under this wart.
+     * The die starts at 1 so a 0% loss always frees, and 100 never does.
+     */
+    static void releaseSoulSand(ServerLevel level, BlockPos wartPos) {
+        tryReleaseSoulSand(level, wartPos.below());
+    }
+
+    /** @return true when this soul sand became sand and the spirit rose */
+    static boolean tryReleaseSoulSand(ServerLevel level, BlockPos sand) {
+        if (level.getBlockState(sand).getBlock() != Blocks.SOUL_SAND) {
+            return false;
+        }
+        int roll = level.getRandom().nextInt(100) + 1;
+        if (!CropGrowthRules.soulSandReleases(currentSeasonalLossRate(level), roll)) {
+            return false;
+        }
+        level.setBlock(sand, Blocks.SAND.defaultBlockState(), Block.UPDATE_ALL);
+        level.playSound(
+                null,
+                sand.getX() + 0.5,
+                sand.getY() + 0.5,
+                sand.getZ() + 0.5,
+                SoundEvents.SOUL_ESCAPE,
+                SoundSource.BLOCKS,
+                1.0F,
+                0.8F);
+        RISING_SOULS.add(new RisingSoul(level.dimension().identifier(), sand.immutable(), level.getGameTime()));
+        return true;
+    }
+
+    static void tickRisingSouls(ServerLevel level) {
+        if (RISING_SOULS.isEmpty()) {
+            return;
+        }
+        Identifier dimension = level.dimension().identifier();
+        long now = level.getGameTime();
+        Iterator<RisingSoul> souls = RISING_SOULS.iterator();
+        while (souls.hasNext()) {
+            RisingSoul soul = souls.next();
+            if (!dimension.equals(soul.dimension())) {
+                continue;
+            }
+            int age = (int) (now - soul.startGameTime());
+            if (age < 0 || age >= SOUL_RISE_TICKS) {
+                souls.remove();
+                continue;
+            }
+            spawnRisingSoul(level, soul.pos(), age);
+        }
+    }
+
+    private static void spawnRisingSoul(ServerLevel level, BlockPos sand, int age) {
+        double progress = age / (double) (SOUL_RISE_TICKS - 1);
+        double x = sand.getX() + 0.5;
+        double y = sand.getY() + 1.0 + progress * SOUL_RISE_BLOCKS;
+        double z = sand.getZ() + 0.5;
+        level.sendParticles(ParticleTypes.SOUL, x, y, z, 3, 0.12, 0.06, 0.12, 0.01);
+        if (age > 0) {
+            level.sendParticles(ParticleTypes.SOUL, x, y - 0.45, z, 2, 0.08, 0.04, 0.08, 0.005);
+        }
+        if (age == 0) {
+            level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, x, sand.getY() + 1.05, z, 8, 0.18, 0.08, 0.18, 0.02);
+        }
+    }
+
+    private record RisingSoul(Identifier dimension, BlockPos pos, long startGameTime) {}
 
     public static boolean isFarmHarvestBlock(Block block) {
         return block instanceof CropBlock

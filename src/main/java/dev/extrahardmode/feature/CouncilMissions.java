@@ -9,6 +9,7 @@ import dev.extrahardmode.world.InhabitantData;
 import dev.extrahardmode.world.WorldGate;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -16,6 +17,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -57,7 +60,12 @@ public final class CouncilMissions {
     /** Ground search stays with the player: this far down, and {@link #SCAN_UP} above. */
     private static final int SCAN_DOWN = 24;
     private static final int SCAN_UP = 16;
+    /** How long paid emeralds keep rising from the player. */
+    private static final int EMERALD_RISE_TICKS = 22;
+    /** Blocks the emeralds climb from about chest height. */
+    private static final double EMERALD_RISE_BLOCKS = 2.4;
     private static final Map<UUID, String> LAST_HUD = new ConcurrentHashMap<>();
+    private static final List<EmeraldRise> EMERALD_RISES = new ArrayList<>();
 
     private CouncilMissions() {}
 
@@ -707,17 +715,123 @@ public final class CouncilMissions {
                 "%s pays you %s emeralds for the completed bounty.",
                 Component.literal(giverName),
                 Component.literal(Integer.toString(emeralds))));
-        level.playSound(
-                null,
-                player.blockPosition(),
-                SoundEvents.EXPERIENCE_ORB_PICKUP,
-                SoundSource.PLAYERS,
-                0.9F,
-                1.0F);
+        if (emeralds > 0) {
+            playEmeraldChing(level, player);
+            EMERALD_RISES.add(new EmeraldRise(
+                    level.dimension().identifier(), player.getUUID(), level.getGameTime(), emeralds));
+        } else {
+            level.playSound(
+                    null,
+                    player.blockPosition(),
+                    SoundEvents.EXPERIENCE_ORB_PICKUP,
+                    SoundSource.PLAYERS,
+                    0.9F,
+                    1.0F);
+        }
         level.playSound(
                 null, player.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL, 1.0F, 1.0F);
         return CouncilMissionRules.put(board, mission.clearHunt());
     }
+
+    /** A low coin and a high bell, louder than the quiet pickup used for an empty payout. */
+    private static void playEmeraldChing(ServerLevel level, ServerPlayer player) {
+        level.playSound(
+                null,
+                player.getX(),
+                player.getY(),
+                player.getZ(),
+                SoundEvents.EXPERIENCE_ORB_PICKUP,
+                SoundSource.PLAYERS,
+                1.8F,
+                0.7F);
+        level.playSound(
+                null,
+                player.getX(),
+                player.getY(),
+                player.getZ(),
+                SoundEvents.NOTE_BLOCK_BELL,
+                SoundSource.PLAYERS,
+                1.8F,
+                1.65F);
+    }
+
+    static void tickEmeraldRises(ServerLevel level) {
+        if (EMERALD_RISES.isEmpty()) {
+            return;
+        }
+        Identifier dimension = level.dimension().identifier();
+        long now = level.getGameTime();
+        Iterator<EmeraldRise> rises = EMERALD_RISES.iterator();
+        while (rises.hasNext()) {
+            EmeraldRise rise = rises.next();
+            if (!dimension.equals(rise.dimension())) {
+                continue;
+            }
+            int age = (int) (now - rise.startGameTime());
+            if (age < 0 || age >= EMERALD_RISE_TICKS) {
+                rises.remove();
+                continue;
+            }
+            ServerPlayer player = playerIn(level, rise.player());
+            if (player == null) {
+                rises.remove();
+                continue;
+            }
+            spawnRisingEmeralds(level, player, age, rise.emeralds());
+        }
+    }
+
+    static void clearEmeraldRises(ServerLevel level) {
+        Identifier dimension = level.dimension().identifier();
+        EMERALD_RISES.removeIf(rise -> dimension.equals(rise.dimension()));
+    }
+
+    static void clearEmeraldRise(ServerPlayer player) {
+        if (player == null) {
+            return;
+        }
+        UUID id = player.getUUID();
+        EMERALD_RISES.removeIf(rise -> id.equals(rise.player()));
+    }
+
+    private static ServerPlayer playerIn(ServerLevel level, UUID id) {
+        for (ServerPlayer player : level.players()) {
+            if (id.equals(player.getUUID())) {
+                return player;
+            }
+        }
+        return null;
+    }
+
+    private static void spawnRisingEmeralds(ServerLevel level, ServerPlayer player, int age, int emeralds) {
+        double progress = age / (double) (EMERALD_RISE_TICKS - 1);
+        double x = player.getX();
+        double y = player.getY() + player.getBbHeight() * 0.35 + progress * EMERALD_RISE_BLOCKS;
+        double z = player.getZ();
+        ItemParticleOption emerald = new ItemParticleOption(ParticleTypes.ITEM, Items.EMERALD);
+        RandomSource random = level.getRandom();
+        int cluster = Math.min(5, 2 + Math.max(0, emeralds) / 5);
+        for (int i = 0; i < cluster; i++) {
+            double px = x + (random.nextDouble() - 0.5) * 0.45;
+            double py = y + (random.nextDouble() - 0.5) * 0.2;
+            double pz = z + (random.nextDouble() - 0.5) * 0.45;
+            level.sendParticles(
+                    emerald,
+                    px,
+                    py,
+                    pz,
+                    0,
+                    (random.nextDouble() - 0.5) * 0.02,
+                    0.07,
+                    (random.nextDouble() - 0.5) * 0.02,
+                    1.0);
+        }
+        if (age == 0) {
+            level.sendParticles(emerald, x, player.getY() + 0.2, z, 8, 0.28, 0.12, 0.28, 0.05);
+        }
+    }
+
+    private record EmeraldRise(Identifier dimension, UUID player, long startGameTime, int emeralds) {}
 
     static void expire(ServerPlayer player, CouncilMissionRules.Mission mission) {
         String label = mission.label() == null || mission.label().isEmpty() ? "your quarry" : mission.label();

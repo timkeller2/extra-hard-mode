@@ -157,6 +157,21 @@ class CropGrowthRulesTest {
     }
 
     @Test
+    void soulSandReleasesWhenTheRollBeatsCropLoss() {
+        assertTrue(CropGrowthRules.soulSandReleases(0.0, 1));
+        assertTrue(CropGrowthRules.soulSandReleases(0.0, 100));
+        assertFalse(CropGrowthRules.soulSandReleases(25.0, 25));
+        assertTrue(CropGrowthRules.soulSandReleases(25.0, 26));
+        assertFalse(CropGrowthRules.soulSandReleases(75.0, 75));
+        assertTrue(CropGrowthRules.soulSandReleases(75.0, 76));
+        assertFalse(CropGrowthRules.soulSandReleases(100.0, 100));
+        assertTrue(CropGrowthRules.soulSandReleases(99.0, 100));
+        assertFalse(CropGrowthRules.soulSandReleases(0.0, 0));
+        assertFalse(CropGrowthRules.soulSandReleases(0.0, 101));
+        assertFalse(CropGrowthRules.soulSandReleases(Double.NaN, 50));
+    }
+
+    @Test
     void netherWartDurationIsTwentyTimesVanilla() {
         assertEquals(2000, CropGrowthRules.NETHER_WART_DURATION_PERCENT);
         Random random = new Random(6L);

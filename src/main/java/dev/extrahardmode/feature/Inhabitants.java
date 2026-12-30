@@ -106,12 +106,20 @@ public final class Inhabitants implements FeatureModule {
         bus.listen(PlayerBlockBreakEvents.AFTER, ID, PlayerShops::onBreak);
         bus.listen(ServerPlayConnectionEvents.JOIN, ID, (handler, sender, server) ->
                 logResidentWatch("join", handler.player));
-        bus.listen(ServerPlayConnectionEvents.DISCONNECT, ID, (handler, server) ->
-                logResidentWatch("leave", handler.player));
+        bus.listen(ServerPlayConnectionEvents.DISCONNECT, ID, (handler, server) -> {
+            logResidentWatch("leave", handler.player);
+            CouncilMissions.clearEmeraldRise(handler.player);
+        });
+    }
+
+    @Override
+    public void onWorldUnload(ServerLevel level) {
+        CouncilMissions.clearEmeraldRises(level);
     }
 
     @Override
     public void serverTick(ServerLevel level) {
+        CouncilMissions.tickEmeraldRises(level);
         for (ServerPlayer player : level.players()) {
             ClockFrames.tick(player);
             tickWiseShimmer(player, level);

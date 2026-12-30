@@ -174,6 +174,19 @@ public final class CropGrowthRules {
         return age >= ripeAge;
     }
 
+    /**
+     * Harvesting nether wart on soul sand, or breaking or placing soul sand, frees the
+     * soul when a d100 of 1–100 is higher than the current crop loss percent.
+     * 0% always frees. 100% never does.
+     * A roll outside 1–100, or a loss that is not a number, does not.
+     */
+    public static boolean soulSandReleases(double cropLossPercent, int roll) {
+        if (Double.isNaN(cropLossPercent) || roll < 1 || roll > 100) {
+            return false;
+        }
+        return roll > cropLossPercent;
+    }
+
     /** When duration ≥ 100, this many vanilla randomTicks should run (0 or 1). */
     public static boolean allowVanillaRandomTick(int durationPercent, Random random) {
         int duration = clampDurationPercent(durationPercent);

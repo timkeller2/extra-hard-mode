@@ -138,8 +138,9 @@ class EhmHelpTest {
         assertTrue(String.join(" ", lines).contains("lay eggs 6 times"));
         assertTrue(String.join(" ", lines).contains("Trees take 10 times"));
         assertTrue(String.join(" ", lines).contains("Nether wart grows at 1/20"));
-        assertTrue(String.join(" ", lines).contains("Breaking nether wart before it is ripe drops nothing"));
+        assertTrue(String.join(" ", lines).contains("Breaking unripe nether wart drops nothing"));
         assertTrue(String.join(" ", lines).contains("Ripe nether wart still drops"));
+        assertTrue(String.join(" ", lines).contains("turns soul sand into sand on break, place, or harvest"));
         assertTrue(String.join(" ", lines).contains("Sweet berry bushes grow and fruit at 1/20"));
         assertTrue(String.join(" ", lines).contains("glow berry vine fails to fruit"));
         assertTrue(String.join(" ", lines).contains("once every 3 minutes"));

@@ -97,6 +97,7 @@ public abstract class BlockItemPlaceMixin {
         Block block = ((BlockItem) (Object) this).getBlock();
         Achievements.onPlaced(context, block);
         AntiFarming.onCropPlanted(context, block);
+        AntiFarming.onSoulSandPlaced(context, block);
         Torches.onPlaced(context, block);
         LapisPortals.onPlaced(context, block);
         CopperChests.onPlaced(context, block);
