@@ -985,7 +985,7 @@ public final class InhabitantRules {
                 "Bounties: Each second of that night, each open bounty has a 1 in 250 chance. One bounty usually brings 1 or 2 groups. Zero, or 3 or more, is less common.",
                 "Bounties: Each creature stays until the next Minecraft day. A group is at least 1, from 1/6 of those still to kill through 1/3. Each open bounty rolls on its own.",
                 "Bounties: Finishing grants XP equal to one quarter of the slain mobs' health plus 25, with 10% more per extra house point.",
-                "Bounties: You also get a congratulations message and a sound. Return to that resident for emeralds equal to one tenth of that XP.",
+                "Bounties: You also get a congratulations message and a sound. Return to that resident for emeralds equal to 65% of one tenth of that XP.",
                 "Bounties: Collecting plays a sound. When that wait is over, that resident offers a new bounty.",
                 "Bounties: A bounty reads Ada: 9 Zombies above the ability icons. The line is the council member, how many are left, and the mob. Lines stack upward.",
                 "Bounties: With under 4 days left, that line ends like (2d). On the last day it ends like (13h).",

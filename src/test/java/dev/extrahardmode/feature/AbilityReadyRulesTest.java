@@ -178,7 +178,7 @@ class AbilityReadyRulesTest {
                 false,
                 0L,
                 Map.of());
-        assertEquals(6.0, oneMana.get(0).level(), 1e-9);
+        assertEquals(3.0, oneMana.get(0).level(), 1e-9);
         List<AbilityReadyRules.StrongCast> twoMana = AbilityReadyRules.strongCasts(
                 0,
                 2.0,
@@ -189,7 +189,20 @@ class AbilityReadyRulesTest {
                 false,
                 0L,
                 Map.of());
-        assertEquals(9.0, twoMana.get(0).level(), 1e-9);
+        assertEquals(8.0, twoMana.get(0).level(), 1e-9);
+        List<AbilityReadyRules.SupplyStack> twoBlocks =
+                List.of(new AbilityReadyRules.SupplyStack(AbilityRules.QUARTZ_BLOCK_ID, 2));
+        List<AbilityReadyRules.StrongCast> keptBonus = AbilityReadyRules.strongCasts(
+                0,
+                2.0,
+                Map.of(AbilityRules.BATTERY, 121),
+                Set.of(AbilityRules.BATTERY),
+                0,
+                twoBlocks,
+                false,
+                0L,
+                Map.of());
+        assertEquals(10.0, keptBonus.get(0).level(), 1e-9);
         List<AbilityReadyRules.StrongCast> full = AbilityReadyRules.strongCasts(
                 0,
                 3.0,

@@ -456,7 +456,7 @@ public final class ManaAbilities implements FeatureModule {
             return true;
         }
         double manaNow = Achievements.currentMana(player);
-        double power = AbilityRules.castLevel(AbilityRules.RESTORE_LIFE, desired, manaNow);
+        double power = paidLevel(player, AbilityRules.RESTORE_LIFE, desired);
         double rangeLevel = power < 0.0 ? desired : power;
         ServerPlayer target = restoreLifeTarget(player, clicked, AbilityRules.healRange(Math.max(0.0, rangeLevel)));
         if (target == null) {
@@ -490,7 +490,8 @@ public final class ManaAbilities implements FeatureModule {
                 player,
                 null,
                 AbilityRules.RESTORE_LIFE,
-                AbilityRules.scaledManaCost(AbilityRules.RESTORE_LIFE, power));
+                AbilityRules.pricedManaCost(
+                        AbilityRules.RESTORE_LIFE, manaPriceLevel(player, AbilityRules.RESTORE_LIFE), manaNow));
         int before = Lives.livesOf(target);
         Lives.grantLife(target);
         castEffect(target, SoundEvents.AMETHYST_BLOCK_CHIME, ParticleTypes.END_ROD, null);
@@ -1211,7 +1212,7 @@ public final class ManaAbilities implements FeatureModule {
             return true;
         }
         double manaNow = Achievements.currentMana(player);
-        double power = AbilityRules.castLevel(AbilityRules.BATTERY, desired, manaNow);
+        double power = paidLevel(player, AbilityRules.BATTERY, desired);
         int duration = AbilityRules.batteryDurationTicks(power);
         if (power < AbilityRules.PRACTICE_LEVEL) {
             return false;
@@ -1220,7 +1221,8 @@ public final class ManaAbilities implements FeatureModule {
                 player,
                 Items.QUARTZ_BLOCK,
                 AbilityRules.BATTERY,
-                AbilityRules.scaledManaCost(AbilityRules.BATTERY, power));
+                AbilityRules.pricedManaCost(
+                        AbilityRules.BATTERY, manaPriceLevel(player, AbilityRules.BATTERY), manaNow));
         startBattery(player, power, duration);
         castBattery(player);
         tellAbilityUse(player, AbilityRules.BATTERY, power);
@@ -1341,9 +1343,10 @@ public final class ManaAbilities implements FeatureModule {
         }
         double desired = abilityPower(player, AbilityRules.BATTERY, bonus);
         double manaNow = Achievements.currentMana(player);
-        double power = AbilityRules.castLevel(AbilityRules.BATTERY, desired, manaNow);
+        double price = manaPriceLevel(player, AbilityRules.BATTERY);
+        double power = paidLevel(player, AbilityRules.BATTERY, desired);
         int duration = AbilityRules.batteryDurationTicks(power);
-        double cost = AbilityRules.scaledManaCost(AbilityRules.BATTERY, power);
+        double cost = AbilityRules.pricedManaCost(AbilityRules.BATTERY, price, manaNow);
         if (AbilityRules.practices(AbilityRules.BATTERY, power) || power < 0.0 || manaNow + 1.0e-9 < cost) {
             return false;
         }
@@ -3301,13 +3304,15 @@ public final class ManaAbilities implements FeatureModule {
                 remainingFlight(player),
                 player.getAttachedOrElse(EhmAttachments.EHM_FLIGHT_BAR_MAX, 0),
                 AbilityRules.autoRenews(AbilityRules.FLIGHT)
-                        && AbilityRules.hasManaToUse(AbilityRules.FLIGHT, Achievements.currentMana(player)));
+                        && AbilityRules.hasManaToUse(AbilityRules.FLIGHT, Achievements.currentMana(player)),
+                player);
         addDuration(
                 effects,
                 AbilityRules.POWER_MINE,
                 remainingPowerMine(player),
                 player.getAttachedOrElse(EhmAttachments.EHM_POWER_MINE_BAR_MAX, 0),
-                false);
+                false,
+                player);
         int heart = remainingIronHeartBuff(player);
         if (heart > 0) {
             ServerPlayer caster = ironHeartCaster(player);
@@ -3318,7 +3323,8 @@ public final class ManaAbilities implements FeatureModule {
                     AbilityRules.IRON_HEART,
                     heart,
                     player.getAttachedOrElse(EhmAttachments.EHM_IRON_HEART_BAR_MAX, 0),
-                    auto);
+                    auto,
+                    player);
         }
         addDuration(
                 effects,
@@ -3327,33 +3333,38 @@ public final class ManaAbilities implements FeatureModule {
                 player.getAttachedOrElse(EhmAttachments.EHM_MASTER_BUILDER_BAR_MAX, 0),
                 AbilityRules.autoRenews(AbilityRules.MASTER_BUILDER)
                         && AbilityRules.hasManaToUse(
-                                AbilityRules.MASTER_BUILDER, Achievements.currentMana(player)));
+                                AbilityRules.MASTER_BUILDER, Achievements.currentMana(player)),
+                player);
         addDuration(
                 effects,
                 AbilityRules.EMPOWER,
                 remainingEmpower(player),
                 player.getAttachedOrElse(EhmAttachments.EHM_EMPOWER_BAR_MAX, 0),
                 AbilityRules.autoRenews(AbilityRules.EMPOWER)
-                        && AbilityRules.hasManaToUse(AbilityRules.EMPOWER, Achievements.currentMana(player)));
+                        && AbilityRules.hasManaToUse(AbilityRules.EMPOWER, Achievements.currentMana(player)),
+                player);
         addDuration(
                 effects,
                 AbilityRules.BATTERY,
                 remainingBattery(player),
                 player.getAttachedOrElse(EhmAttachments.EHM_BATTERY_BAR_MAX, 0),
-                AbilityRules.autoRenews(AbilityRules.BATTERY) && batteryHoldsRenewSource(player));
+                AbilityRules.autoRenews(AbilityRules.BATTERY) && batteryHoldsRenewSource(player),
+                player);
         addDuration(
                 effects,
                 AbilityRules.LAPIS_SHIELD,
                 lapisHudTicks(player),
                 player.getAttachedOrElse(EhmAttachments.EHM_LAPIS_SHIELD_BAR_MAX, 0),
-                false);
+                false,
+                player);
         int sense = remainingSenseOutline(player);
         addDuration(
                 effects,
                 AbilityRules.SENSE_EVIL,
                 sense,
                 senseOutlineBarMax(player, sense),
-                false);
+                false,
+                player);
         ServerPlayNetworking.send(
                 player,
                 effects.isEmpty()
@@ -3366,11 +3377,53 @@ public final class ManaAbilities implements FeatureModule {
             String ability,
             int remaining,
             int max,
-            boolean autoContinue) {
+            boolean autoContinue,
+            ServerPlayer player) {
         if (remaining <= 0 || max <= 0) {
             return;
         }
-        effects.add(new ClientboundAbilityDurationsPayload.Entry(ability, remaining, max, autoContinue));
+        effects.add(new ClientboundAbilityDurationsPayload.Entry(
+                ability, remaining, max, autoContinue, durationEffectLabel(player, ability)));
+    }
+
+    /** Stored magnitude of this cast. Flight is fly speed. The others are the stored power or health. */
+    static double durationMagnitude(ServerPlayer player, String ability) {
+        if (player == null || ability == null) {
+            return 0.0;
+        }
+        if (AbilityRules.FLIGHT.equals(ability)) {
+            Float speed = player.getAttachedOrElse(EhmAttachments.EHM_FLIGHT_SPEED, 0.0F);
+            return speed == null ? 0.0 : speed;
+        }
+        if (AbilityRules.IRON_HEART.equals(ability)) {
+            Float amount = player.getAttachedOrElse(EhmAttachments.EHM_IRON_HEART_AMOUNT, 0.0F);
+            return amount == null ? 0.0 : amount;
+        }
+        if (AbilityRules.MASTER_BUILDER.equals(ability)) {
+            Float power = player.getAttachedOrElse(EhmAttachments.EHM_MASTER_BUILDER_POWER, 0.0F);
+            return power == null ? 0.0 : power;
+        }
+        if (AbilityRules.EMPOWER.equals(ability)) {
+            Float power = player.getAttachedOrElse(EhmAttachments.EHM_EMPOWER_POWER, 0.0F);
+            return power == null ? 0.0 : power;
+        }
+        if (AbilityRules.BATTERY.equals(ability)) {
+            Float power = player.getAttachedOrElse(EhmAttachments.EHM_BATTERY_POWER, 0.0F);
+            return power == null ? 0.0 : power;
+        }
+        if (AbilityRules.LAPIS_SHIELD.equals(ability)) {
+            Float power = player.getAttachedOrElse(EhmAttachments.EHM_LAPIS_SHIELD_POWER, 0.0F);
+            return power == null ? 0.0 : power;
+        }
+        if (AbilityRules.SENSE_EVIL.equals(ability)) {
+            Double power = player.getAttachedOrElse(EhmAttachments.EHM_SENSE_OUTLINE_POWER, 0.0);
+            return power == null ? 0.0 : power;
+        }
+        return 0.0;
+    }
+
+    static String durationEffectLabel(ServerPlayer player, String ability) {
+        return AbilityDurationRules.effectLabel(ability, durationMagnitude(player, ability));
     }
 
     public static void onJoin(ServerPlayer player) {
@@ -3929,39 +3982,60 @@ public final class ManaAbilities implements FeatureModule {
         return true;
     }
 
-    /** Real-cast level after the mana multiplier. A practice level is left unchanged. */
-    static double paidLevel(ServerPlayer player, String ability, double desired) {
-        if (player == null || AbilityRules.practices(ability, desired)) {
-            return desired;
-        }
-        return AbilityRules.castLevel(ability, desired, Achievements.currentMana(player));
-    }
-
-    /** Spends the scaled mana for {@code level}, records the use, and starts the cooldown. */
-    static void spendCast(ServerPlayer player, net.minecraft.world.item.Item consumed, String ability, double level) {
-        spend(player, consumed, ability, AbilityRules.scaledManaCost(ability, level));
+    /** Skill plus the world offset. Empower, redstone, and focus bonuses are not included. */
+    static double manaPriceLevel(ServerPlayer player, String ability) {
+        return AbilityRules.power(ability, uses(player, ability), 0, levelOffset(player), 0);
     }
 
     /**
-     * Pays a renewal at the level mana can buy and returns that level.
-     * Negative when the renewal should end. Practice does not renew.
+     * Effect level after a short mana pool. Bonuses stay on the effect.
+     * The price uses {@link #manaPriceLevel}. A practice effect is left unchanged.
+     */
+    static double paidLevel(ServerPlayer player, String ability, double effect) {
+        if (player == null || AbilityRules.practices(ability, effect)) {
+            return effect;
+        }
+        return AbilityRules.castEffect(
+                manaPriceLevel(player, ability),
+                effect,
+                AbilityRules.manaCost(ability),
+                Achievements.currentMana(player));
+    }
+
+    /**
+     * Spends the mana for the unbuffed price, records the use, and starts the cooldown.
+     * {@code level} is the effect. A practice effect spends the practice cost.
+     */
+    static void spendCast(ServerPlayer player, net.minecraft.world.item.Item consumed, String ability, double level) {
+        if (AbilityRules.practices(ability, level)) {
+            spend(player, consumed, ability, AbilityRules.practiceManaCost(ability));
+            return;
+        }
+        double mana = Achievements.currentMana(player);
+        spend(player, consumed, ability, AbilityRules.pricedManaCost(ability, manaPriceLevel(player, ability), mana));
+    }
+
+    /**
+     * Pays a renewal at the price level mana can buy and returns the effect level.
+     * Bonuses stay on the effect. Negative when the renewal should end. Practice does not renew.
      */
     static double payRenew(ServerPlayer player, String ability, double desired) {
         if (player == null || AbilityRules.practices(ability, desired)) {
             return -1.0;
         }
         double mana = Achievements.currentMana(player);
-        double power = AbilityRules.castLevel(ability, desired, mana);
-        if (power < AbilityRules.PRACTICE_LEVEL) {
+        double price = manaPriceLevel(player, ability);
+        double effect = AbilityRules.castEffect(price, desired, AbilityRules.manaCost(ability), mana);
+        if (effect < AbilityRules.PRACTICE_LEVEL) {
             return -1.0;
         }
-        double cost = AbilityRules.scaledManaCost(ability, power);
+        double cost = AbilityRules.pricedManaCost(ability, price, mana);
         if (mana + 1.0e-9 < cost) {
             return -1.0;
         }
         player.setAttached(EhmAttachments.EHM_MANA_CURRENT, Math.max(0.0, mana - cost));
         Achievements.sendMana(player);
-        return power;
+        return effect;
     }
 
     static void spend(ServerPlayer player, net.minecraft.world.item.Item consumed, String ability) {

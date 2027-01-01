@@ -512,8 +512,16 @@ public final class CouncilMissionRules {
         return scaledXp(baseXp(hp, kills), extraHousePoints(houseScore));
     }
 
+    /** Share of the old one-tenth emerald reward that is still paid. A 35% cut. */
+    public static final int EMERALD_KEEP_PERCENT = 65;
+
+    /**
+     * Emeralds for a finished bounty. One tenth of the XP, then
+     * {@link #EMERALD_KEEP_PERCENT} of that, to the nearest emerald.
+     */
     public static int emeraldReward(int xp) {
-        return Math.max(0, xp / 10);
+        int tenth = Math.max(0, xp / 10);
+        return (tenth * EMERALD_KEEP_PERCENT + 50) / 100;
     }
 
     public static boolean expired(long assignedDay, long today) {

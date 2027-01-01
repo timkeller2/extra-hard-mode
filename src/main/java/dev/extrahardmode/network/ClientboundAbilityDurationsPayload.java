@@ -11,7 +11,17 @@ public record ClientboundAbilityDurationsPayload(List<Entry> effects) implements
     public static final CustomPacketPayload.Type<ClientboundAbilityDurationsPayload> TYPE =
             new CustomPacketPayload.Type<>(ExtraHardModeMod.id("ability_durations"));
 
-    public record Entry(String ability, int remainingTicks, int maxTicks, boolean autoContinue) {
+    /**
+     * {@code label} is the short current effect, such as {@code +3} or {@code 7}. Empty when the
+     * cast has no magnitude to print.
+     */
+    public record Entry(String ability, int remainingTicks, int maxTicks, boolean autoContinue, String label) {
+        public Entry {
+            if (label == null) {
+                label = "";
+            }
+        }
+
         static final StreamCodec<ByteBuf, Entry> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.STRING_UTF8,
                 Entry::ability,
@@ -21,6 +31,8 @@ public record ClientboundAbilityDurationsPayload(List<Entry> effects) implements
                 Entry::maxTicks,
                 ByteBufCodecs.BOOL,
                 Entry::autoContinue,
+                ByteBufCodecs.STRING_UTF8,
+                Entry::label,
                 Entry::new);
     }
 

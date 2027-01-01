@@ -7,13 +7,18 @@ import dev.extrahardmode.network.ClientboundAbilityDurationsPayload;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import org.joml.Matrix3x2fStack;
 
 /** Bottom-left duration icons with a short bar under each active timed ability. */
 public final class AbilityDurationHud {
     public static final net.minecraft.resources.Identifier ELEMENT_ID = ExtraHardModeMod.id("ability_durations");
+    /** Effect text on the icon, half the normal HUD font, same scale as a cooldown. */
+    static final float EFFECT_TEXT_SCALE = 0.5F;
+    static final int EFFECT_TEXT_COLOR = 0xFFFFFF;
 
     private AbilityDurationHud() {}
 
@@ -27,7 +32,7 @@ public final class AbilityDurationHud {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.player.isSpectator()) {
+        if (minecraft.player == null || minecraft.player.isSpectator() || minecraft.font == null) {
             return;
         }
         long time = minecraft.level == null ? 0L : minecraft.level.getGameTime();
@@ -38,13 +43,14 @@ public final class AbilityDurationHud {
             if (effect.remainingTicks() <= 0 || effect.maxTicks() <= 0) {
                 continue;
             }
-            drawBar(graphics, effect, AbilityDurationRules.iconX(originX, index), originY, time);
+            drawBar(graphics, minecraft.font, effect, AbilityDurationRules.iconX(originX, index), originY, time);
             index++;
         }
     }
 
     static void drawBar(
             GuiGraphicsExtractor graphics,
+            Font font,
             ClientboundAbilityDurationsPayload.Entry effect,
             int x,
             int y,
@@ -60,6 +66,7 @@ public final class AbilityDurationHud {
         int innerBottom = barY + AbilityDurationRules.BAR_OUTLINE + AbilityDurationRules.BAR_HEIGHT;
         int filled = AbilityDurationRules.filledWidth(effect.remainingTicks(), effect.maxTicks());
         graphics.item(icon(effect.ability()), x, y);
+        drawEffect(graphics, font, effect.label(), x, y);
         graphics.fill(
                 x,
                 barY,
@@ -79,6 +86,29 @@ public final class AbilityDurationHud {
                     innerLeft + filled,
                     innerBottom,
                     AbilityDurationRules.argb(fillRgb(effect.ability()), alpha));
+        }
+    }
+
+    /** White effect text along the bottom of the icon. */
+    static void drawEffect(GuiGraphicsExtractor graphics, Font font, String text, int iconX, int iconY) {
+        if (text == null || text.isEmpty() || font == null) {
+            return;
+        }
+        float width = font.width(text) * EFFECT_TEXT_SCALE;
+        float height = font.lineHeight * EFFECT_TEXT_SCALE;
+        float x = iconX + AbilityDurationRules.ICON_SIZE - width;
+        if (width > AbilityDurationRules.ICON_SIZE) {
+            x = iconX;
+        }
+        float y = iconY + AbilityDurationRules.ICON_SIZE - height;
+        Matrix3x2fStack pose = graphics.pose();
+        pose.pushMatrix();
+        try {
+            pose.translate(x, y);
+            pose.scale(EFFECT_TEXT_SCALE, EFFECT_TEXT_SCALE);
+            graphics.text(font, text, 0, 0, EFFECT_TEXT_COLOR, true);
+        } finally {
+            pose.popMatrix();
         }
     }
 

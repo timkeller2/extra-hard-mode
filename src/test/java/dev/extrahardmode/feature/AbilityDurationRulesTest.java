@@ -58,4 +58,45 @@ class AbilityDurationRulesTest {
         assertEquals(1, AbilityDurationRules.filledWidth(1, 100));
         assertEquals(0, AbilityDurationRules.filledWidth(0, 100));
     }
+
+    @Test
+    void durationIconShowsTheCurrentEffect() {
+        assertEquals("+3", AbilityDurationRules.effectLabel(AbilityRules.EMPOWER, 9));
+        assertEquals("+2", AbilityDurationRules.effectLabel(AbilityRules.EMPOWER, 4));
+        assertEquals("+3", AbilityDurationRules.effectLabel(AbilityRules.EMPOWER, 8));
+        assertEquals("+1", AbilityDurationRules.effectLabel(AbilityRules.EMPOWER, 2));
+        assertEquals("", AbilityDurationRules.effectLabel(AbilityRules.EMPOWER, 0));
+
+        assertEquals("+3", AbilityDurationRules.effectLabel(AbilityRules.IRON_HEART, 3));
+        assertEquals("+3", AbilityDurationRules.effectLabel(AbilityRules.IRON_HEART, 3.4));
+        assertEquals("+4", AbilityDurationRules.effectLabel(AbilityRules.IRON_HEART, 3.5));
+        assertEquals("", AbilityDurationRules.effectLabel(AbilityRules.IRON_HEART, 0.4));
+
+        assertEquals("7", AbilityDurationRules.effectLabel(AbilityRules.LAPIS_SHIELD, 7));
+        assertEquals("7", AbilityDurationRules.effectLabel(AbilityRules.LAPIS_SHIELD, 7.4));
+        assertEquals("3", AbilityDurationRules.effectLabel(AbilityRules.LAPIS_SHIELD, 2.5));
+        assertEquals("", AbilityDurationRules.effectLabel(AbilityRules.LAPIS_SHIELD, 0));
+
+        assertEquals("x4", AbilityDurationRules.effectLabel(AbilityRules.BATTERY, 9));
+        assertEquals("x3", AbilityDurationRules.effectLabel(AbilityRules.BATTERY, 4));
+        assertEquals("x2", AbilityDurationRules.effectLabel(AbilityRules.BATTERY, 1));
+        assertEquals("x2", AbilityDurationRules.effectLabel(AbilityRules.BATTERY, 2));
+        assertEquals("x3", AbilityDurationRules.effectLabel(AbilityRules.BATTERY, 3));
+
+        assertEquals("70%", AbilityDurationRules.effectLabel(AbilityRules.FLIGHT, AbilityRules.flightSpeed(10)));
+        assertEquals("35%", AbilityDurationRules.effectLabel(AbilityRules.FLIGHT, AbilityRules.flightSpeed(5)));
+        assertEquals("7%", AbilityDurationRules.effectLabel(AbilityRules.FLIGHT, AbilityRules.flightSpeed(1)));
+        assertEquals("70%", AbilityDurationRules.effectLabel(AbilityRules.FLIGHT, AbilityRules.flightSpeed(20)));
+        assertEquals("", AbilityDurationRules.effectLabel(AbilityRules.FLIGHT, 0));
+
+        assertEquals("+9", AbilityDurationRules.effectLabel(AbilityRules.MASTER_BUILDER, 9));
+        assertEquals("+3", AbilityDurationRules.effectLabel(AbilityRules.MASTER_BUILDER, 3.2));
+
+        assertEquals("8", AbilityDurationRules.effectLabel(AbilityRules.SENSE_EVIL, 1));
+        assertEquals("72", AbilityDurationRules.effectLabel(AbilityRules.SENSE_EVIL, 9));
+
+        assertEquals("", AbilityDurationRules.effectLabel(AbilityRules.POWER_MINE, 9));
+        assertEquals("", AbilityDurationRules.effectLabel(null, 9));
+        assertEquals("", AbilityDurationRules.effectLabel(AbilityRules.EMPOWER, Double.NaN));
+    }
 }

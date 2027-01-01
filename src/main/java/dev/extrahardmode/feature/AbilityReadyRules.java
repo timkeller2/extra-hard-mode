@@ -294,6 +294,7 @@ public final class AbilityReadyRules {
                 continue;
             }
             int itemBonus = itemBonus(ability, bestCount, quartzStack, honey, bestHoe, bestPick, useCount);
+            double priceLevel = AbilityRules.power(ability, useCount, 0, levelOffset, 0);
             double level = AbilityRules.power(ability, useCount, itemBonus, levelOffset);
             level += Math.max(0.0, empowerBonus);
             level = missileStormLevel(ability, level, bestCount);
@@ -301,7 +302,8 @@ public final class AbilityReadyRules {
                     && honey
                     && currentMana + 1.0e-9 < AbilityRules.manaCost(ability);
             if (!honeyKeepsLevel) {
-                level = AbilityRules.castLevel(ability, level, currentMana);
+                level = AbilityRules.castEffect(
+                        priceLevel, level, AbilityRules.manaCost(ability), currentMana);
             }
             if (level > MIN_LEVEL) {
                 ready.add(new StrongCast(ability, level));

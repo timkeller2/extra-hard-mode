@@ -81,4 +81,73 @@ public final class AbilityDurationRules {
         int a = Math.max(0, Math.min(255, Math.round(alpha * 255.0F)));
         return (a << 24) | (rgb & 0x00FFFFFF);
     }
+
+    /**
+     * Short label for the effect this cast is applying. {@code magnitude} is the stored buff,
+     * not the price level. Empower is its cast bonus, Battery is its regen multiplier, Flight
+     * is the stored fly speed as a percent of walking speed, Sense Evil is the outline range,
+     * and Amethyst Shield is the damage that hit can still block. A nearest whole number.
+     * Power mining only suspends extra wear, so it stays blank.
+     */
+    public static String effectLabel(String ability, double magnitude) {
+        if (ability == null || !Double.isFinite(magnitude)) {
+            return "";
+        }
+        if (AbilityRules.EMPOWER.equals(ability)) {
+            return signed(AbilityRules.empowerCastBonus(magnitude));
+        }
+        if (AbilityRules.IRON_HEART.equals(ability)) {
+            return signed(magnitude);
+        }
+        if (AbilityRules.MASTER_BUILDER.equals(ability)) {
+            return signed(magnitude);
+        }
+        if (AbilityRules.LAPIS_SHIELD.equals(ability)) {
+            return whole(magnitude);
+        }
+        if (AbilityRules.BATTERY.equals(ability)) {
+            return times(AbilityRules.batteryRegenMultiplier(magnitude));
+        }
+        if (AbilityRules.FLIGHT.equals(ability)) {
+            return walkingPercent(magnitude);
+        }
+        if (AbilityRules.SENSE_EVIL.equals(ability)) {
+            return whole(AbilityRules.senseHostileRange(magnitude));
+        }
+        return "";
+    }
+
+    /** Nearest positive whole number, or empty when there is nothing to show. */
+    static String whole(double value) {
+        if (!Double.isFinite(value) || !(value > 0.0)) {
+            return "";
+        }
+        long rounded = Math.round(value);
+        if (rounded <= 0L) {
+            return "";
+        }
+        if (rounded > Integer.MAX_VALUE) {
+            rounded = Integer.MAX_VALUE;
+        }
+        return Long.toString(rounded);
+    }
+
+    static String signed(double value) {
+        String digits = whole(value);
+        return digits.isEmpty() ? "" : "+" + digits;
+    }
+
+    static String times(double value) {
+        String digits = whole(value);
+        return digits.isEmpty() ? "" : "x" + digits;
+    }
+
+    /** {@code flySpeed} is the stored flying speed. Walking speed is {@link AbilityRules#WALKING_FLY_SPEED}. */
+    static String walkingPercent(double flySpeed) {
+        if (!(flySpeed > 0.0)) {
+            return "";
+        }
+        String digits = whole(flySpeed / AbilityRules.WALKING_FLY_SPEED * 100.0);
+        return digits.isEmpty() ? "" : digits + "%";
+    }
 }

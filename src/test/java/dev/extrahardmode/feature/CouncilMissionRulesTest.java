@@ -109,9 +109,12 @@ class CouncilMissionRulesTest {
         assertEquals(128, CouncilMissionRules.scaledXp(85, 5));
         assertEquals(85, CouncilMissionRules.completionXp(20, 12, InhabitantRules.MIN_SCORE));
         assertEquals(128, CouncilMissionRules.completionXp(20, 12, InhabitantRules.MIN_SCORE + 5));
-        assertEquals(8, CouncilMissionRules.emeraldReward(85));
-        assertEquals(12, CouncilMissionRules.emeraldReward(128));
+        assertEquals(65, CouncilMissionRules.EMERALD_KEEP_PERCENT);
+        assertEquals(5, CouncilMissionRules.emeraldReward(85));
+        assertEquals(8, CouncilMissionRules.emeraldReward(128));
+        assertEquals(7, CouncilMissionRules.emeraldReward(100));
         assertEquals(0, CouncilMissionRules.emeraldReward(9));
+        assertEquals(0, CouncilMissionRules.emeraldReward(0));
         assertEquals(5, CouncilMissionRules.extraHousePoints(17));
         assertEquals(0, CouncilMissionRules.extraHousePoints(12));
     }
